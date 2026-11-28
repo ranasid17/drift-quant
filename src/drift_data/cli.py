@@ -24,12 +24,27 @@ def main(argv=None):
     doctor.add_argument("--legacy-actions", action="store_true", help="Probe deprecated action routes separately; never automatic.")
     doctor.add_argument("--max-attempts", type=int, default=80)
     doctor.add_argument("--deadline-seconds", type=float, default=1200)
+    review = commands.add_parser("review-probes", help="Reassess selected saved probe evidence offline.")
+    review.add_argument("--config", required=True)
+    review.add_argument("--probe", action="append", required=True, dest="probes")
     args = parser.parse_args(argv)
     try:
         config = load_config(args.config)
     except ConfigError as error:
         print(str(error), file=sys.stderr)
         return int(ExitCode.CONTRACT)
+    if args.command == "review-probes":
+        from drift_data.provider.probe_review import review
+        from drift_data.provider.errors import ProviderError
+        from drift_data.storage.store import StorageError
+        from drift_data.schemas import ContractError
+        try:
+            result=review(config,args.probes)
+        except (StorageError,ContractError,ProviderError,OSError,sqlite3.Error,ValueError,TypeError,KeyError):
+            print("probe_review_failed",file=sys.stderr)
+            return int(ExitCode.CONTRACT)
+        print(json.dumps({"assessment_id":result["assessment_id"],"method_status":result["method"]["status"],"network_requests":0},sort_keys=True))
+        return int(ExitCode.OK if result["method"]["status"]=="candidate_verified" else ExitCode.QUALITY)
     if args.command == "doctor":
         from drift_data.provider.doctor import run
         from drift_data.provider.errors import ProviderError

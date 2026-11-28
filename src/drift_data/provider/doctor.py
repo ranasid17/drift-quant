@@ -16,7 +16,7 @@ from .auth import resolve_credential
 from .errors import FailureCode, ProviderError
 from .http import HTTPSAdapter
 from .transport import Transport, Policy, HOSTS
-from .probe_calendar import freeze
+from .probe_calendar import freeze, availability_calendar
 from .probe_plan import VERSION, ENDPOINTS, DOCS, plan, url_for
 from .probe_evidence import interpret, failure, boundaries, refinement_tasks, method_contract
 
@@ -39,7 +39,7 @@ def atomic(path, data):
 
 
 def implementation_hash():
-    names=("doctor.py","probe_plan.py","probe_calendar.py","probe_evidence.py","transport.py")
+    names=("doctor.py","probe_plan.py","probe_calendar.py","probe_evidence.py","probe_review.py","transport.py","sanitize.py")
     dependencies=canonical({name:version(name) for name in ("exchange-calendars","pandas","numpy","tzdata")})
     return digest(dependencies+b"".join((Path(__file__).parent/name).read_bytes() for name in names))
 
@@ -77,7 +77,7 @@ def _contracts(state):
     for endpoint,identifier in ENDPOINTS.items():
         results=[r for r in state["results"] if r["task"]["endpoint"]==endpoint]
         contracts.append({"id":identifier,"host":state["host"],"endpoint":endpoint,
-                          "docs_url":DOCS[endpoint.split("-")[0]],"docs_reviewed":"2026-11-27", "path_template":paths[endpoint],
+                          "docs_url":DOCS[endpoint.split("-")[0]],"docs_reviewed":"2026-11-28", "path_template":paths[endpoint],
                           "query_policy":"explicit adjusted=false; ascending; one session" if endpoint in {"day","minute","summary"} else "symbol/date filtered; no recurring-only filter; full returned fields",
                           "minute_timestamp_semantics":"bar start; [scheduled_open,scheduled_close)" if endpoint=="minute" else None,
                           "original_cash_field":"cash_amount" if endpoint.startswith("dividends") else None,
@@ -102,7 +102,9 @@ def render(state, reports_root):
     contracts=_contracts(state)
     continuation=None if state["status"]=="complete" else {"probe_id":state["probe_id"],"next_task":state["cursor"],"restart_incomplete_chain":True}
     capabilities={"schema_version":1,"probe_id":state["probe_id"],"as_of":state["as_of"],"implementation_hash":state["implementation_hash"],
-       "resolved_calendar_end":state["calendar"]["sessions"][-1]["date"],"status":state["status"],
+       "resolved_calendar_end":state["calendar"]["sessions"][-1]["date"],
+       "availability_policy":state.get("availability_policy","legacy_exchange_completed_only"),
+       "resolved_provider_available_end":{symbol:max((r["task"]["end"] for r in state["results"] if r["task"]["symbol"]==symbol and r["task"]["endpoint"]=="minute" and r.get("minute_diagnostic",{}).get("boundary_bars_present") and r.get("minute_diagnostic",{}).get("timestamps_valid") and r.get("semantic_valid")),default=None) for symbol in ("XOM","XLE")},"status":state["status"],
        "credential_present":state["credential_present"],"authentication_result":state["authentication_result"],
        "attempts_total":state["attempts_total"],"invocations":state["invocations"],"rows":rows,
        "boundaries":bound,"identities":{r["task"]["symbol"]:r["identity"] for r in state["results"] if "identity" in r},
@@ -189,11 +191,11 @@ def run(config, *, online=False, host=None, as_of=None, resume=None, credentials
             captured=as_of or started
             if captured.tzinfo is None or captured>started:
                 raise ValueError("Invalid as-of instant")
-            calendar=freeze(captured)
+            calendar=availability_calendar(freeze(captured),captured)
             state={"version":VERSION,"probe_id":probe_id,"implementation_hash":implementation_hash(),
                "symbols":["XOM","XLE"],"currency":"USD","host":host or "api.polygon.io","legacy":legacy,
                "as_of":captured.astimezone(timezone.utc).isoformat(timespec="microseconds").replace("+00:00","Z"),
-               "calendar":calendar,"tasks":plan(calendar,legacy=legacy),"cursor":0,"results":[],"pending_result":None,
+               "availability_policy":"prior_eastern_calendar_day_v1","calendar":calendar,"tasks":plan(calendar,legacy=legacy),"cursor":0,"results":[],"pending_result":None,
                "active_snapshot":None,"interrupted_snapshots":[],"attempts_total":0,"invocations":[],
                "credential_present":False,"authentication_result":"unknown","status":"initialized"}
             atomic(state_path.parent/"calendar.json",canonical(_seal(calendar)))

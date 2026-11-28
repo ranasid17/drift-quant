@@ -1,64 +1,64 @@
-# D2 implementation in progress
+# D2 acceptance review prepared
 
-Issue #5; draft PR #19; branch `codex/d2-subscription-probes`; baseline
-`739facb541b5d5d57f58b9bfc621701cbc4df202`.
-Owner @ranasid17; implementer Codex in this chat; no delegated agents.
+Issue #5; PR #19; branch `codex/d2-subscription-probes`; baseline
+`739facb541b5d5d57f58b9bfc621701cbc4df202`. Owner @ranasid17;
+implementer Codex in this originating chat; no delegated agents.
 
-Implemented explicit-online CLI, frozen pinned session schedule, endpoint
-planning, 80-attempt budget including retries/pages, resumable state and durable
-D3 evidence, capability/feasibility/endpoint-method reports, conservative
-identity and boundary analysis. Tests use synthetic provider responses and fake
-monotonic time with the socket/DNS guard enabled. Implementation details and
-remaining proof boundaries are in DOCTOR.md.
+The implementation is ready for review once the final CI checks pass. D2 remains
+open until owner review/merge. D4 starts after that handoff. This packet verifies
+a sampled source contract, not complete history, normalized actions or dataset
+readiness. See D2_ACCEPTANCE_REVIEW.md for criterion-level evidence.
 
-Native macOS arm64 / Conda Python 3.15.2: 99 offline tests passed. Hash-locked
-calendar dependencies install from wheels. One bounded live invocation completed; reports and raw data remain in ignored
-local directories.
-No bulk ingestion, statistical model, signal, portfolio or backtest work.
+## Evidence collected
 
+- Original probe `68b05398333f4080a6982aaf35f10a8c`: 80/80 planned queries,
+  80 reserved HTTP attempts, 50 successful archived acquisitions. Its source
+  fingerprint matches commit `4153cd44441e` and the pinned calendar dependencies.
+- Follow-up `2ab818ee0c2548789712f06636207176`: 12 completed tasks and 12
+  attempts, explicitly stopped at its invocation budget. Its remaining broad
+  queue was not run and is not claimed complete. Fingerprint matches
+  `e1c70dfee8c0` / documentation-only successor `6ec0fd38b497`.
+- The next-day follow-up returned both symbols' early-close session with 210
+  expected minute bars and both boundary bars. The original same-day denials
+  remain preserved. No claim about the exact evening release time follows.
+- Offline assessment `f43eeadf4bed3791219a89135f07a2d1057ad3db8b98253239aacc38d35ed7f5`
+  verifies both runs and reinterprets their successful raw responses. It returns
+  `candidate_verified` for the versioned minute proxy with all eight
+  symbol/session diagnostic checks passing. Summary differences remain visible.
 
-The completed live invocation was started with implementation commit `4153cd4`;
-its immutable state contains that implementation fingerprint. Subsequent changes
-harden ledger disk failures, Ctrl-C continuation, root-wide invocation locking
-and cross-invocation rate restoration without expanding the live request plan.
-Those changes are verified by additional synthetic tests. No second live
-invocation is started automatically; older probe continuations require their
-original implementation and dependency versions.
+Original states/calendars/snapshots are not rewritten. The offline assessment
+retains source-state hashes, captured as-of instants, implementation fingerprints,
+all prior outcomes and the exact selected source references. It does not resume
+old code. No additional live requests were needed to complete this review.
 
+## Method and availability
 
-## Live evidence review
+Selected: `regular-session-method-v2` /
+`unadjusted_scheduled_boundary_minute_proxy`. Opening-minute open and final
+scheduled-minute close, clipped by bar start to `[scheduled_open,scheduled_close)`.
+Missing/invalid boundary bars block this method. Exact print times, official
+auction prices and promised execution prices remain unverified. The daily
+summary is a separate diagnostic source; its equality is neither proof nor a
+requirement for this proxy. The cause of specific price differences is not
+claimed known.
 
-Probe `68b05398333f4080a6982aaf35f10a8c` completed its 80 planned queries with
-80 reserved HTTP attempts and no automatic continuation. Both instrument
-identities are verified. All 50 successful snapshots and their JSON pointers
-were re-read/hash-verified; the original source/dependency fingerprint matches
-commit 4153cd4. A scan of 607 private runtime files found no runtime credential
-text, including in decompressed pages. Runtime data/report paths are untracked.
+New probes exclude the current New York calendar date, then select completed
+exchange sessions. Provider availability is separately observed. The 20:15 ET
+changelog and midnight Basic FAQ conflict; no account-tier or evening release
+claim is inferred. This conservative policy works with the next-day evidence.
 
-The session-method candidate remains blocked: observed daily summaries disagree
-with the scheduled minute proxies, and the early-close sample was inaccessible.
-These are unresolved semantics/access findings, not proof of a particular plan
-tier or an exact entitlement cutoff. The query queue completed, but D2 is not
-accepted as a ready source for D4. No method is selected and no dataset published.
+## Remaining uncertainties assigned to later packets
 
-Private artifacts (relative to repo root):
+- Exact history cutoffs remain unresolved where 403 evidence is nonspecific.
+  Documented plan windows are not account entitlements. Conditional boundary
+  refinement remains implemented for explicit entitlement brackets.
+- Point samples do not establish contiguous coverage; D4/D8 reconcile history.
+- Empty splits are successful queries, not proof of complete event history.
+  D4/D6 establish interval action coverage and supported classification/units.
+- Identity aliases over full history, action economics, totals/returns, revisions
+  and full dataset readiness remain D5-D12. `foundation_ready` stays false.
 
-- configs/reports/probes/68b05398333f4080a6982aaf35f10a8c/DATA_FEASIBILITY.md
-- configs/reports/probes/68b05398333f4080a6982aaf35f10a8c/capabilities.json
-- configs/reports/probes/68b05398333f4080a6982aaf35f10a8c/endpoint_contracts.json
-- configs/data/probes/68b05398333f4080a6982aaf35f10a8c/state.json and calendar.json
-
-## Acceptance disposition
-
-1. Identity and sampled endpoint evidence: collected and sanitized. Unresolved
-   boundaries and unknown denials are explicitly retained.
-2. Sparse actions: empty results never create a claimed oldest entitlement date;
-   page completeness is kept separate from vendor database completeness.
-3. Session-method evidence: blocked pending resolution of discrepancies and the
-   inaccessible early-close sample. No equivalence or auction print is invented.
-4. Scope/security: no bulk acquisition, paid upgrade, provider/host switch,
-   automatic legacy fallback, model, signal, portfolio or backtest. Pending
-   capabilities stay blocked. Draft PR #19 and issue #5 remain in progress.
-
-The live doctor returned exit 5 as designed for a completed queue with blocked
-method acceptance. This is separate from the green offline test/CI result.
+Private evidence is under `configs/data/probes/PROBE_ID/` and
+`configs/reports/probes/PROBE_ID/`. The new review is under
+`configs/reports/assessments/ASSESSMENT_ID/`. These ignored directories contain
+account-specific reports and are never published to GitHub.

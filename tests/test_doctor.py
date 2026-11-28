@@ -18,7 +18,7 @@ from drift_data.provider.transport import Transport,Policy
 from drift_data.storage.store import Store,StorageError,canonical,digest,_seal
 import test_transport as transport_fixtures
 
-ASOF=datetime(2026,11,28,tzinfo=timezone.utc)
+ASOF=datetime(2026,11,28,12,tzinfo=timezone.utc)
 SECRET=transport_fixtures.SECRET
 
 class Provider:
@@ -282,3 +282,169 @@ class DoctorTests(unittest.TestCase):
         session=diagnostics(self.calendar)["early_close"]
         path=urlsplit(url_for(task("XLE","minute",session),"api.polygon.io")).path
         self.assertEqual(int(path.rsplit("/",1)[1]),milliseconds(session["close"])-1)
+
+
+    def diagnostic_tasks(self):
+        days={s["date"] for s in diagnostics(self.calendar).values()}
+        return [t for t in plan(self.calendar) if t["endpoint"]=="identity" or t["endpoint"] in {"minute","summary"} and t["start"] in days]
+
+    def test_summary_difference_is_diagnostic_for_minute_proxy(self):
+        class DifferentSummary(Provider):
+            def send(self,url,headers,**options):
+                if "/open-close/" in url:
+                    self.calls.append((url,headers,options))
+                    symbol,day=urlsplit(url).path.split("/")[-2:]
+                    return transport_fixtures.response({"status":"OK","symbol":symbol,"from":day,"open":1,"close":3})
+                return super().send(url,headers,**options)
+        self.provider=DifferentSummary()
+        result=self.invoke(tasks=self.diagnostic_tasks())
+        self.assertEqual(result["method"]["status"],"candidate_verified")
+        for check in result["method"]["checks"]:
+            self.assertFalse(check["summary_matches_minute"])
+            self.assertEqual(check["price_deltas_minute_minus_summary"]["close"],"-1")
+            self.assertTrue(check["source_refs"])
+        self.assertFalse(result["method"]["official_auction_price_verified"])
+        self.assertIsNone(result["method"]["exact_print_times"])
+
+    def test_review_replays_raw_instead_of_saved_derived_diagnostics(self):
+        from drift_data.provider.probe_review import review
+        result=self.invoke(tasks=self.diagnostic_tasks())
+        path=self.config.data_root/"probes"/result["probe_id"]/"state.json"
+        state=json.loads(path.read_text())
+        state.pop("manifest_hash")
+        for entry in state["results"]:
+            if "minute_diagnostic" in entry:
+                entry["minute_diagnostic"]["close"]="999"
+        path.write_bytes(canonical(_seal(state)))
+        before=path.read_bytes()
+        assessment=review(self.config,[result["probe_id"]])
+        self.assertEqual(assessment["method"]["status"],"candidate_verified")
+        self.assertTrue(all(c["summary_matches_minute"] for c in assessment["method"]["checks"]))
+        self.assertEqual(path.read_bytes(),before)
+        self.assertEqual(assessment["network_requests"],0)
+        again=review(self.config,[result["probe_id"]])
+        self.assertEqual(assessment,again)
+
+    def test_review_merges_newer_followup_and_retains_old_denial(self):
+        from drift_data.provider.probe_review import review
+        tasks=self.diagnostic_tasks()
+        early=diagnostics(self.calendar)["early_close"]["date"]
+        initial=self.invoke(tasks=[t for t in tasks if t["start"]!=early or t["endpoint"]=="identity"])
+        self.provider=Provider(403)
+        denied=self.invoke(tasks=[t for t in tasks if t["start"]==early and t["endpoint"]=="minute"])
+        self.provider=Provider()
+        with patch("drift_data.provider.doctor.freeze",return_value=self.calendar), patch("drift_data.provider.doctor.plan",return_value=[t for t in tasks if t["start"]==early and t["endpoint"]=="minute"]):
+            followup=run(self.config,online=True,credential=Credential(SECRET),adapter=self.provider,
+                         clock=self.clock.clock,sleep=self.clock.sleep,now=datetime(2026,11,29,12,tzinfo=timezone.utc))
+        assessment=review(self.config,[initial["probe_id"],denied["probe_id"],followup["probe_id"]])
+        self.assertEqual(assessment["method"]["status"],"candidate_verified")
+        self.assertTrue(any(r["status_category"]=="access_denied_unknown" for r in assessment["rows"]))
+        self.assertEqual(len(assessment["sources"]),3)
+
+    def test_review_rejects_incompatible_calendar_or_host(self):
+        from drift_data.provider.probe_review import review
+        initial=self.invoke(tasks=self.diagnostic_tasks())
+        other=self.invoke(tasks=self.diagnostic_tasks(),host="api.massive.com")
+        with self.assertRaises(StorageError): review(self.config,[initial["probe_id"],other["probe_id"]])
+        path=self.config.data_root/"probes"/other["probe_id"]/"state.json"
+        state=json.loads(path.read_text());state.pop("manifest_hash")
+        state["host"]="api.polygon.io"
+        state["calendar"]["sessions"][-1]["close"]="2026-11-27T19:00:00+00:00"
+        path.write_bytes(canonical(_seal(state)))
+        (path.parent/"calendar.json").write_bytes(canonical(_seal(state["calendar"])))
+        with self.assertRaises(StorageError): review(self.config,[initial["probe_id"],other["probe_id"]])
+
+    def test_review_rejects_wrong_task_binding_and_corrupt_raw(self):
+        from drift_data.provider.probe_review import review
+        result=self.invoke(tasks=self.diagnostic_tasks())
+        path=self.config.data_root/"probes"/result["probe_id"]/"state.json"
+        original=path.read_bytes()
+        state=json.loads(original);state.pop("manifest_hash")
+        state["results"][0]["snapshot_id"]=state["results"][1]["snapshot_id"]
+        path.write_bytes(canonical(_seal(state)))
+        with self.assertRaises(StorageError): review(self.config,[result["probe_id"]])
+        path.write_bytes(original)
+        ref=result["rows"][0]["source_refs"][0]
+        page=next((self.config.data_root/"raw"/ref["snapshot_id"]).glob("probe--*/page-000001.json.gz"))
+        page.write_bytes(b"corrupt")
+        with self.assertRaises(StorageError): review(self.config,[result["probe_id"]])
+
+    def test_method_rejects_incomplete_or_semantically_invalid_minute(self):
+        result=self.invoke(tasks=self.diagnostic_tasks())
+        state=json.loads((self.config.data_root/"probes"/result["probe_id"]/"state.json").read_text())
+        entry=next(r for r in state["results"] if r["task"]["endpoint"]=="minute")
+        entry["capability"]["pagination_complete"]=False
+        self.assertEqual(method_contract(state["results"],self.calendar)["status"],"blocked")
+        entry["capability"]["pagination_complete"]=True
+        entry["semantic_valid"]=False
+        self.assertEqual(method_contract(state["results"],self.calendar)["status"],"blocked")
+
+    def test_adjusted_response_cannot_qualify_for_proxy(self):
+        class Adjusted(Provider):
+            def send(self,url,headers,**options):
+                if "/minute/" in url:
+                    self.calls.append((url,headers,options))
+                    return transport_fixtures.response({"status":"OK","ticker":urlsplit(url).path.split("/")[4],"adjusted":True,"results":[]})
+                return super().send(url,headers,**options)
+        self.provider=Adjusted()
+        result=self.invoke(tasks=self.diagnostic_tasks())
+        self.assertEqual(result["method"]["status"],"blocked")
+        self.assertTrue(any(r["status_category"]=="invalid_response" for r in result["rows"]))
+
+    def test_prior_day_policy_uses_eastern_midnight_and_weekends(self):
+        from drift_data.provider.probe_calendar import availability_calendar
+        for stamp,expected in (("2026-11-28T00:01:00+00:00","2026-11-25"),
+                               ("2026-11-28T05:01:00+00:00","2026-11-27"),
+                               ("2026-11-30T15:00:00+00:00","2026-11-27")):
+            captured=datetime.fromisoformat(stamp)
+            calendar=availability_calendar(freeze(captured),captured)
+            self.assertEqual(calendar["sessions"][-1]["date"],expected)
+        result=self.invoke(tasks=plan(self.calendar)[:2])
+        self.assertEqual(result["availability_policy"],"prior_eastern_calendar_day_v1")
+        self.assertEqual(result["resolved_provider_available_end"],{"XOM":None,"XLE":None})
+
+
+    def test_newer_denial_blocks_instead_of_falling_back_to_old_success(self):
+        from drift_data.provider.probe_review import review
+        initial=self.invoke(tasks=self.diagnostic_tasks())
+        self.provider=Provider(403)
+        minute=next(t for t in self.diagnostic_tasks() if t["endpoint"]=="minute")
+        with patch("drift_data.provider.doctor.freeze",return_value=self.calendar), patch("drift_data.provider.doctor.plan",return_value=[minute]):
+            newer=run(self.config,online=True,credential=Credential(SECRET),adapter=self.provider,
+                      clock=self.clock.clock,sleep=self.clock.sleep,now=datetime(2026,11,29,12,tzinfo=timezone.utc))
+        assessment=review(self.config,[initial["probe_id"],newer["probe_id"]])
+        self.assertEqual(assessment["method"]["status"],"blocked")
+
+    def test_review_cli_is_offline_and_failure_state_must_match_archive(self):
+        import contextlib, io
+        from drift_data.cli import main
+        from drift_data.provider.probe_review import review
+        self.provider=Provider(403)
+        result=self.invoke(tasks=plan(self.calendar)[:1])
+        config_path=Path(self.tmp.name)/"config.toml"
+        config_path.write_text('schema_version = 1\n[data]\nsymbols = ["XOM", "XLE"]\ncurrency = "USD"\n[storage]\ndata_root = "data"\nreports_root = "reports"\n')
+        with patch("drift_data.provider.doctor.resolve_credential",side_effect=AssertionError("credential access")), contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(main(["review-probes","--config",str(config_path),"--probe",result["probe_id"]]),5)
+        path=self.config.data_root/"probes"/result["probe_id"]/"state.json"
+        state=json.loads(path.read_text());state.pop("manifest_hash")
+        state["results"][0]["failure"]["http_status"]=401
+        path.write_bytes(canonical(_seal(state)))
+        with self.assertRaises(StorageError): review(self.config,[result["probe_id"]])
+
+    def test_wrong_minute_timestamp_and_missing_first_bar_block_proxy(self):
+        class WrongMinute(Provider):
+            def __init__(self,missing=False): super().__init__();self.missing=missing
+            def send(self,url,headers,**options):
+                if "/minute/" in url:
+                    self.calls.append((url,headers,options))
+                    path=urlsplit(url).path
+                    lower,upper=map(int,path.split("/")[-2:])
+                    times=[upper+1-60000] if self.missing else [lower+1,upper+1-60000]
+                    return transport_fixtures.response({"status":"OK","ticker":path.split("/")[4],"adjusted":False,
+                        "results":[{"t":t,"o":1,"c":2,"h":2,"l":1,"v":1} for t in times]})
+                return super().send(url,headers,**options)
+        for missing in (False,True):
+            self.provider=WrongMinute(missing)
+            result=self.invoke(tasks=self.diagnostic_tasks())
+            self.assertEqual(result["method"]["status"],"blocked")
+            self.assertEqual(result["resolved_provider_available_end"],{"XOM":None,"XLE":None})

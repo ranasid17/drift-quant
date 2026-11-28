@@ -54,3 +54,10 @@ verification is listed in STATUS; a lock alone does not verify a platform.
 Human owner: @ranasid17. A Codex agent claims one ready ticket and records its
 branch and evidence. Start with the repository issue's acceptance criteria.
 Do not start models, signals, portfolios or backtests in this phase.
+
+
+D2 evidence can be reassessed offline with `drift-data review-probes --config
+configs/data_v1.toml --probe PROBE_ID [--probe FOLLOWUP_ID]`. See
+[the doctor contract](docs/DOCTOR.md) and [D2 acceptance review](docs/D2_ACCEPTANCE_REVIEW.md).
+The selected source is a scheduled minute-bar boundary proxy; official auction
+prices and full dataset readiness are not established by sampled diagnostics.

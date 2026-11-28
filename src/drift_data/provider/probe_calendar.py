@@ -48,3 +48,15 @@ def diagnostics(calendar):
 
 def milliseconds(instant):
     return int(datetime.fromisoformat(instant).timestamp()*1000)
+
+
+def availability_calendar(calendar, as_of):
+    """Conservative next-calendar-day policy; never claims provider release/finality."""
+    from zoneinfo import ZoneInfo
+    if as_of.tzinfo is None:
+        raise ValueError("Aware as-of required")
+    day=as_of.astimezone(ZoneInfo("America/New_York")).date().isoformat()
+    sessions=[s for s in calendar["sessions"] if s["date"]<day]
+    if not sessions:
+        raise ValueError("No prior-day completed sessions")
+    return dict(calendar,sessions=sessions)

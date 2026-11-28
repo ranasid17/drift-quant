@@ -219,46 +219,42 @@ D2; source relationship/row-count semantics remain later consumer/quality work.
 Process interruption evidence does not imply hardware power-loss support.
 
 
-## D2 — bounded probes in progress
+## D2 — implementation ready for review
 
-Owner @ranasid17; active implementer Codex in this chat; no delegated agents.
-Issue #5 / draft PR #19; branch `codex/d2-subscription-probes`; baseline
-`739facb541b5d5d57f58b9bfc621701cbc4df202`. D3 follow-up PR #18 is merged.
+Owner @ranasid17; implementer Codex in this originating chat; no delegated agents.
+Issue #5 / PR #19; branch `codex/d2-subscription-probes`; baseline
+`739facb541b5d5d57f58b9bfc621701cbc4df202`. Issue remains open pending review/merge.
+Full acceptance rationale: D2_ACCEPTANCE_REVIEW.md. Evidence/progress: D2_PROGRESS.md.
 
-Changed CLI, provider doctor/planning/calendar/evidence modules, budget failure
-handling, dependency lock and offline tests. Design and invocation contract:
-DOCTOR.md. Current progress: D2_PROGRESS.md. Runtime reports/evidence stay out
-of Git. Existing-subscription read-only calls only; no statistical work.
+Delivered explicit-online bounded doctor with durable D3 acquisition, pinned
+frozen schedules, conservative next-day availability, per-endpoint observations,
+unknown-denial handling, conditional refinement, private reports and the
+`regular-session-method-v2` minute proxy. Added offline `review-probes` to
+verify compatible historical runs and recompute diagnostics from raw snapshots
+without changing old states, credentials or network access.
 
-Checks from the repository root on macOS arm64 / Conda Python 3.15.2:
+The original 80-query run and 12-query early-close follow-up are both retained.
+Their implementation fingerprints match Git source; the combined offline
+assessment passes all eight ordinary/DST/early-close minute-boundary checks.
+Daily-summary differences remain diagnostic. Exact auction prices, print times,
+evening release time, history cutoff and full continuous/action coverage remain
+unverified; `foundation_ready=false`. No additional live requests were made
+while completing this PR. D4 follows review/merge and owns bounded acquisition.
+
+Verification on native macOS arm64 / Conda Python 3.15.2:
 
 ```sh
-~/miniforge3/envs/drift/bin/python -m pip install --only-binary=:all: --require-hashes -r requirements.lock
 PIP_NO_INDEX=1 ~/miniforge3/envs/drift/bin/python -m pip install --no-deps --no-build-isolation .
 ~/miniforge3/envs/drift/bin/python scripts/check_offline.py
+~/miniforge3/envs/drift/bin/python -m pip check
+git diff --check
+PYTHONPATH=tests/offline_guard ~/miniforge3/envs/drift/bin/drift-data review-probes --config configs/data_v1.toml --probe 68b05398333f4080a6982aaf35f10a8c --probe 2ab818ee0c2548789712f06636207176
 ```
 
-99 tests passed. Calendar 4.13.3 and transitive dependencies are pinned with
-official release wheel hashes. The bounded live doctor invocation has completed; private evidence was reviewed.
-The session-method decision remains blocked and no entitlement cutoff or data
-readiness is inferred. Later ingestion and quality
-packets still own continuous history, actions, returns and readiness.
-
-
-Lifecycle hardening: request-ledger disk failures stop dispatch without network
-retries; Ctrl-C produces continuation state; a per-data-root invocation lock
-prevents simultaneous doctors, and saved dispatch reservations restore a wait
-across continuations. The final 99-test run used a temporary project install at
-`/private/tmp/drift-d2-verify` with the pinned native Conda dependencies, keeping
-the ongoing live process independent of verification. Live run `68b05398333f4080a6982aaf35f10a8c`
-was started at commit `4153cd4`; its original fingerprint remains in private state.
-
-
-Live run completed: 80/80 planned queries and 80 reserved attempts; both ticker
-identities verified. Re-read and verified 50 successful raw snapshots and their
-source pointers, the original commit/dependency fingerprint, and credential
-redaction across 607 private runtime files. Private artifact locations and
-criterion-level disposition are in D2_PROGRESS.md. Daily-summary versus minute
-proxy discrepancies and inaccessible early-close diagnostics block selecting
-a method. Doctor exit 5 is expected for that outcome. D2 and draft PR #19 remain
-in progress; D4 is not ready. No additional live invocation was started.
+All **110 offline tests passed** (46.252 seconds) against the installed package
+with socket/DNS guards enabled, including subprocess checks. GitHub CI validates the pushed revision; see PR #19 for current checks. Offline review
+exit 0; assessment `f43eeadf4bed3791219a89135f07a2d1057ad3db8b98253239aacc38d35ed7f5`;
+method `candidate_verified`; zero HTTP requests. Dependency check and diff check
+pass. The installed Conda package has been updated to the completion implementation.
+The runtime raw data and account-specific reports remain ignored, outside Git.
+Docker verification remains D11.

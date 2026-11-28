@@ -158,6 +158,8 @@ def method_contract(results, calendar):
     required={s["date"] for s in diagnostics(calendar).values()}
     checks=[]
     blockers=[]
+    missing_diagnostics={"ordinary","dst_before","dst_after","early_close"}-set(diagnostics(calendar))
+    blockers.extend("diagnostic_missing:"+label for label in sorted(missing_diagnostics))
     for symbol in ("XOM","XLE"):
         if not identities.get(symbol,{}).get("verified"):
             blockers.append(symbol+":identity_unverified")
@@ -165,19 +167,38 @@ def method_contract(results, calendar):
             minute=next((r for r in results if r["task"]["symbol"]==symbol and r["task"]["endpoint"]=="minute" and r["task"]["start"]==day),None)
             summary=next((r for r in results if r["task"]["symbol"]==symbol and r["task"]["endpoint"]=="summary" and r["task"]["start"]==day),None)
             diag=minute.get("minute_diagnostic",{}) if minute else {}
-            verified=diag.get("timestamps_valid",False) and diag.get("boundary_bars_present",False)
+            verified=(minute is not None and minute.get("semantic_valid",False)
+                      and minute["capability"]["access_state"]=="allowed"
+                      and minute["capability"]["pagination_complete"]
+                      and diag.get("timestamps_valid",False) and diag.get("boundary_bars_present",False))
             matches=None
             if verified and summary and summary.get("semantic_valid") and "prices" in summary:
                 matches=all(abs(Decimal(diag[k])-Decimal(summary["prices"][k]))<=Decimal("0.000001") for k in ("open","close"))
-                if not matches:
-                    blockers.append(symbol+":"+day+":summary_minute_disagreement")
+
             if not verified:
                 blockers.append(symbol+":"+day+":minute_boundary_unverified")
-            checks.append({"symbol":symbol,"session":day,"minute_boundary_verified":bool(verified),"summary_matches_minute":matches})
-    return {"version":"regular-session-method-v1","status":"blocked" if blockers else "candidate_verified",
+            checks.append({"symbol":symbol,"session":day,"minute_boundary_verified":bool(verified),
+                           "summary_matches_minute":matches,
+                           "expected_minutes":diag.get("expected_minutes"),
+                           "observed_minutes":diag.get("observed_minutes"),
+                           "missing_minute_count":len(diag.get("missing_minutes",[])),
+                           "observation_interval_start_ms":diag.get("first_interval_start"),
+                           "final_observation_interval_start_ms":diag.get("last_interval_start"),
+                           "comparison_role":"different_source_definition_diagnostic",
+                           "price_deltas_minute_minus_summary":{k:str(Decimal(diag[k])-Decimal(summary["prices"][k])) for k in ("open","close")} if matches is not None else None,
+                           "source_refs":minute["capability"]["source_refs"] if minute else [],
+                           "summary_source_refs":summary["capability"]["source_refs"] if summary else []})
+    return {"version":"regular-session-method-v2","status":"blocked" if blockers else "candidate_verified",
             "selected_method":None if blockers else "unadjusted_scheduled_boundary_minute_proxy",
             "daily_summary_regular_session_semantics_verified":False,
             "daily_summary_reason":"documentation does not unambiguously define auction/session print semantics",
             "minute_interval":"[scheduled_open, scheduled_close)","requires_first_and_last_scheduled_minute":True,
-            "exact_print_times":None,"historical_availability":"unknown","checks":checks,"blockers":sorted(set(blockers)),
+            "exact_print_times":None,"historical_availability":"unknown",
+            "official_auction_price_verified":False,
+            "price_definition":"opening-minute open and final scheduled-minute close from qualifying trades",
+            "comparison_policy":"daily summary equality neither proves nor invalidates the minute proxy; source disagreement retained",
+            "docs_reviewed":"2026-11-28",
+            "docs_urls":["https://massive.com/docs/rest/stocks/aggregates/custom-bars",
+                         "https://massive.com/docs/rest/stocks/aggregates/daily-ticker-summary"],
+            "checks":checks,"blockers":sorted(set(blockers)),
             "scope":"diagnostic samples only; full history and action continuity require later ingestion/audit"}
