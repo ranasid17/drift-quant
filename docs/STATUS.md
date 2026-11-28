@@ -156,7 +156,7 @@ Review uses `status:in-review`; project issue/PR remain In Progress because
 the current board has Todo / In Progress / Done. Do not mark Done before merge.
 
 
-## D3 — in implementation
+## D3 — initial delivery merged; completed by PR #18
 
 Human owner: @ranasid17. Implementer: Codex in this chat; no delegated agents.
 Issue: https://github.com/ranasid17/drift-quant/issues/4
@@ -189,9 +189,9 @@ D2 live capability probes remain next after D3 review/merge. No live credentials
 or provider calls were used.
 
 
-## D3 follow-up — durable page evidence and acceptance review
+## D3 follow-up — merged and accepted
 
-Issue #4 remains open; PR #17 is merged. Active implementer: Codex in this
+Issue #4 is closed after PR #18 merged; PR #17 is the initial delivery. Active implementer: Codex in this
 chat; owner @ranasid17; no delegated agents. Branch `codex/d3-durable-pages`,
 baseline `405f4dfec1f6aa2bd33fafe11a2f405c2d968e62`.
 
@@ -217,3 +217,44 @@ contention, journal corruption, config mismatch and disk-write failure.
 Capabilities remain blocked. After follow-up review/merge, close D3 and start
 D2; source relationship/row-count semantics remain later consumer/quality work.
 Process interruption evidence does not imply hardware power-loss support.
+
+
+## D2 — implementation ready for review
+
+Owner @ranasid17; implementer Codex in this originating chat; no delegated agents.
+Issue #5 / PR #19; branch `codex/d2-subscription-probes`; baseline
+`739facb541b5d5d57f58b9bfc621701cbc4df202`. Issue remains open pending review/merge.
+Full acceptance rationale: D2_ACCEPTANCE_REVIEW.md. Evidence/progress: D2_PROGRESS.md.
+
+Delivered explicit-online bounded doctor with durable D3 acquisition, pinned
+frozen schedules, conservative next-day availability, per-endpoint observations,
+unknown-denial handling, conditional refinement, private reports and the
+`regular-session-method-v2` minute proxy. Added offline `review-probes` to
+verify compatible historical runs and recompute diagnostics from raw snapshots
+without changing old states, credentials or network access.
+
+The original 80-query run and 12-query early-close follow-up are both retained.
+Their implementation fingerprints match Git source; the combined offline
+assessment passes all eight ordinary/DST/early-close minute-boundary checks.
+Daily-summary differences remain diagnostic. Exact auction prices, print times,
+evening release time, history cutoff and full continuous/action coverage remain
+unverified; `foundation_ready=false`. No additional live requests were made
+while completing this PR. D4 follows review/merge and owns bounded acquisition.
+
+Verification on native macOS arm64 / Conda Python 3.15.2:
+
+```sh
+PIP_NO_INDEX=1 ~/miniforge3/envs/drift/bin/python -m pip install --no-deps --no-build-isolation .
+~/miniforge3/envs/drift/bin/python scripts/check_offline.py
+~/miniforge3/envs/drift/bin/python -m pip check
+git diff --check
+PYTHONPATH=tests/offline_guard ~/miniforge3/envs/drift/bin/drift-data review-probes --config configs/data_v1.toml --probe 68b05398333f4080a6982aaf35f10a8c --probe 2ab818ee0c2548789712f06636207176
+```
+
+All **110 offline tests passed** (46.252 seconds) against the installed package
+with socket/DNS guards enabled, including subprocess checks. GitHub CI validates the pushed revision; see PR #19 for current checks. Offline review
+exit 0; assessment `f43eeadf4bed3791219a89135f07a2d1057ad3db8b98253239aacc38d35ed7f5`;
+method `candidate_verified`; zero HTTP requests. Dependency check and diff check
+pass. The installed Conda package has been updated to the completion implementation.
+The runtime raw data and account-specific reports remain ignored, outside Git.
+Docker verification remains D11.
