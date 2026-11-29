@@ -332,3 +332,15 @@ class AcquisitionTests(unittest.TestCase):
         path=self.config.data_root/"acquisition_plans"/first_plan["plan_id"]/"latest.json"
         path.write_bytes(canonical(_seal({"plan_id":first_plan["plan_id"],"acquisition_id":second["acquisition_id"]})))
         with self.assertRaises(StorageError):fetch(self.config,plan_id=first_plan["plan_id"])
+
+
+    def test_oversized_base_count_is_quarantined_without_integer_conversion_failure(self):
+        def oversized(endpoint,body):
+            if endpoint=="day":
+                body.pop("queryCount",None)
+                raw=json.dumps(body).encode()[:-1]+b',"queryCount":'+b'9'*5000+b'}'
+                return fixtures.response(raw=raw)
+        self.provider=Provider(self.calendar,oversized)
+        result=self.run_fetch(plan_id=self.plan()["plan_id"],online=True)
+        self.assertEqual(result["status"],"incomplete")
+        self.assertTrue(all("possible_base_bar_truncation" in p["diagnostic"]["errors"] for p in result["partitions"] if p["endpoint"]=="day"))

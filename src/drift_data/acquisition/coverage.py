@@ -39,7 +39,7 @@ def diagnose(task, pages):
         if task["endpoint"] in {"day","minute"}:
             if payload.get("adjusted") is not False: errors.append("adjustment_mismatch")
             count=payload.get("queryCount")
-            if count is not None and (not isinstance(count,RawNumber) or not str(count).isdigit() or int(count)>=5000):
+            if count is not None and (not isinstance(count,RawNumber) or not str(count).isdigit() or len(str(count))>4 or int(count)>=5000):
                 errors.append("possible_base_bar_truncation")
     endpoint=task["endpoint"]
     outcome={"row_count":len(rows),"source_pages":refs,"errors":[],"missing":[],"coverage_complete":False,

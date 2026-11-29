@@ -180,6 +180,15 @@ class InstalledOfflineTests(unittest.TestCase):
         self.assertEqual(result.returncode,2)
         self.assertIn("online_required",result.stderr)
 
+    def test_installed_package_sources_match_checkout_without_stale_modules(self):
+        import drift_data
+        installed=Path(drift_data.__file__).resolve().parent
+        source=ROOT/"src/drift_data"
+        def hashes(root):
+            return {str(p.relative_to(root)):hashlib.sha256(p.read_bytes()).hexdigest()
+                    for p in root.rglob("*") if p.suffix in {".py",".json"}}
+        self.assertEqual(hashes(installed),hashes(source))
+
     def test_imported_plan_hash(self):
         provenance=json.loads((ROOT/"docs/PLAN_PROVENANCE.json").read_text())
         actual=hashlib.sha256((ROOT/"docs/DRIFT_DATA_FOUNDATION_PLAN.md").read_bytes()).hexdigest()
