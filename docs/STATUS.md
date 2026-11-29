@@ -258,3 +258,12 @@ method `candidate_verified`; zero HTTP requests. Dependency check and diff check
 pass. The installed Conda package has been updated to the completion implementation.
 The runtime raw data and account-specific reports remain ignored, outside Git.
 Docker verification remains D11.
+
+
+## D2 merged; D4 in progress — 28 November 2026
+
+PR #19 merged at `6965c5b459caaeb4dfc375f3f8042627e36892a6`; issue #5 is
+closed/Done. Earlier D2 review wording above is the pre-merge verification record.
+D4 / issue #6 is now in progress on `codex/d4-daily-first-acquisition`.
+Owner @ranasid17; implementer Codex in this chat; no delegated agents.
+D4 progress and final acceptance evidence: D4_PROGRESS.md.
