@@ -61,3 +61,9 @@ configs/data_v1.toml --probe PROBE_ID [--probe FOLLOWUP_ID]`. See
 [the doctor contract](docs/DOCTOR.md) and [D2 acceptance review](docs/D2_ACCEPTANCE_REVIEW.md).
 The selected source is a scheduled minute-bar boundary proxy; official auction
 prices and full dataset readiness are not established by sampled diagnostics.
+
+
+D4 supports offline `plan-fetch` and explicit-online `fetch`, daily-first with
+independent minute plans. See [acquisition commands and failure behavior](docs/ACQUISITION.md).
+`fetch --plan PLAN_ID` is an offline cache read unless `--online` is supplied;
+resume and refresh are explicit. No normalized/return-ready dataset is claimed.
