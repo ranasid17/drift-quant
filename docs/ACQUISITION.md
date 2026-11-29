@@ -163,7 +163,9 @@ Under `configs/reports/acquisitions/ACQUISITION_ID/`: `ACQUISITION.json` and
 `ACQUISITION.md`. Reports separate daily/minute/reference/action completion,
 requested/observed dates, rows, missing dates/minutes, errors, source hashes,
 refresh lineage and resume instructions. The `requested` flag distinguishes a
-source not selected from an unfinished source. All runtime outputs are ignored.
+source not selected from an unfinished source. All runtime outputs are ignored. Acquisition writers restrict the dedicated
+data/report roots to owner-only access (0700); repository parent permissions
+are not changed. Control files use atomic owner-only temporary files.
 
 Packaged `contracts/acquisition.schema.json` defines plan/state control shapes,
 required fields, scope, IDs, nullable failures, statuses and timestamp types.

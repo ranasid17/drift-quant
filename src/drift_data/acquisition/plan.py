@@ -20,6 +20,12 @@ def source_fingerprint():
     return digest(canonical({"sources":sources,"dependencies":dependencies}))
 
 
+def private_root(path):
+    """Acquisition roots are dedicated runtime directories, never repository roots."""
+    path.mkdir(mode=0o700,parents=True,exist_ok=True)
+    path.chmod(0o700)
+
+
 def identifier(value, length=64):
     if not isinstance(value,str) or re.fullmatch(r"[0-9a-f]{%d}"%length,value) is None:
         raise StorageError("Invalid acquisition identifier")
@@ -115,6 +121,7 @@ def create_plan(config, *, start, end=None, selection="daily", minute_start=None
                    "Raw acquisition is not normalization, total returns, full quality acceptance or a transactional provider vintage."]}
     plan=_seal(dict(descriptor,plan_id=digest(canonical(descriptor))))
     check_plan(plan,require_current=True)
+    private_root(config.data_root)
     path=config.data_root/"acquisition_plans"/plan["plan_id"]/"plan.json"
     if path.exists() and path.read_bytes()!=canonical(plan):
         raise StorageError("Plan content conflict")

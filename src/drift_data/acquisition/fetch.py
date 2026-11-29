@@ -15,7 +15,7 @@ from drift_data.provider.errors import ProviderError, FailureCode
 from drift_data.provider.http import HTTPSAdapter
 from drift_data.provider.transport import Transport, Policy, Page
 from drift_data.provider.sanitize import decode
-from .plan import identifier, load_plan, source_fingerprint
+from .plan import identifier, load_plan, source_fingerprint, private_root
 from .coverage import diagnose, url_for
 from .schemas import validate
 
@@ -100,6 +100,7 @@ def report(config,plan,state):
              "partitions":[{"id":t["id"],"symbol":t["symbol"],"endpoint":t["endpoint"],"start":t["start"],"end":t["end"],**state["partitions"][t["id"]]} for t in plan["tasks"]],
              "resume_command":None if state["status"]=="complete" else "drift-data fetch --online --config CONFIG --resume "+state["acquisition_id"],
              "limitations":plan["limitations"]+["Successful empty action queries are not proof of independent vendor event completeness."]}
+    private_root(config.reports_root)
     target=config.reports_root/"acquisitions"/state["acquisition_id"]
     atomic(target/"ACQUISITION.json",canonical(summary))
     lines=["# Raw acquisition summary","",f"Acquisition: {state['acquisition_id']}",f"Plan: {plan['plan_id']}",

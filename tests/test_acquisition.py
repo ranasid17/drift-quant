@@ -344,3 +344,25 @@ class AcquisitionTests(unittest.TestCase):
         result=self.run_fetch(plan_id=self.plan()["plan_id"],online=True)
         self.assertEqual(result["status"],"incomplete")
         self.assertTrue(all("possible_base_bar_truncation" in p["diagnostic"]["errors"] for p in result["partitions"] if p["endpoint"]=="day"))
+
+
+    def test_runtime_roots_are_owner_only_without_changing_repository_parent(self):
+        root=Path(self.tmp.name)
+        before=root.stat().st_mode
+        plan=self.plan()
+        self.run_fetch(plan_id=plan["plan_id"],online=True)
+        self.assertEqual(self.config.data_root.stat().st_mode & 0o777,0o700)
+        self.assertEqual(self.config.reports_root.stat().st_mode & 0o777,0o700)
+        self.assertEqual(root.stat().st_mode,before)
+
+
+    def test_manual_smoke_requires_opt_in_and_sanitizes_storage_errors(self):
+        import importlib.util, sqlite3
+        script=Path(__file__).resolve().parents[1]/"scripts/online_smoke.py"
+        spec=importlib.util.spec_from_file_location("drift_manual_smoke",script)
+        module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+        with patch.object(module,"load_config",side_effect=AssertionError("unexpected read")),contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(module.main([]),2)
+        with patch.object(module,"load_config",side_effect=sqlite3.OperationalError(fixtures.SECRET)),contextlib.redirect_stdout(io.StringIO()) as output:
+            self.assertEqual(module.main(["--online"]),2)
+        self.assertEqual(output.getvalue().strip(),"online_smoke_failed")

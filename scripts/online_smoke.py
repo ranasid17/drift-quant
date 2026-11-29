@@ -2,6 +2,7 @@
 import argparse
 from datetime import datetime, timedelta, timezone, date
 import json
+import sqlite3
 from drift_data.config import load_config, ConfigError
 from drift_data.acquisition.plan import create_plan
 from drift_data.acquisition.fetch import fetch
@@ -38,7 +39,7 @@ def main(argv=None):
         accepted=len(outputs)==2
         print(json.dumps({"status":"accepted" if accepted else "attempt_budget_exhausted","runs":outputs,"attempts_reserved":20-remaining},sort_keys=True))
         return 0 if accepted else 4
-    except (ConfigError,StorageError,ProviderError,OSError,ValueError,TypeError,KeyError):
+    except (ConfigError,StorageError,ProviderError,OSError,sqlite3.Error,ValueError,TypeError,KeyError):
         print("online_smoke_failed");return 2
 
 if __name__=="__main__":raise SystemExit(main())

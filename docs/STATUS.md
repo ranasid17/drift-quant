@@ -267,3 +267,33 @@ closed/Done. Earlier D2 review wording above is the pre-merge verification recor
 D4 / issue #6 is now in progress on `codex/d4-daily-first-acquisition`.
 Owner @ranasid17; implementer Codex in this chat; no delegated agents.
 D4 progress and final acceptance evidence: D4_PROGRESS.md.
+
+
+## D4 acceptance prepared — PR #20
+
+Owner @ranasid17; implementer Codex in this chat; no delegated agents.
+Branch `codex/d4-daily-first-acquisition`; issue #6. Implementation details and
+live provenance: D4_PROGRESS.md / D4_ACCEPTANCE_REVIEW.md. CLI contract:
+ACQUISITION.md. The user requested daily-first history with independent minute
+retention. No full-history job has been started.
+
+Implemented versioned offline planning, explicit-online bounded acquisition,
+complete D3 pagination/journaling, per-source progress and coverage, cache/resume,
+immutable refresh lineage, private control schemas and manual online smoke.
+Doctor/fetch share one root-level rate ledger and invocation lock. Plan and state
+contain package/dependency fingerprints and frozen request/calendar contracts.
+Dataset readiness remains false; normalization/returns are later packets.
+
+Final native installed-package result: **138 offline tests passed** in 27.818
+seconds on macOS arm64 / Conda Python 3.15.2, including subprocess DNS/socket
+guards and installed-source equality. Dependency and diff checks pass. Both
+final cache reads exit 0 with networking blocked. Reverified all 20 primary
+raw acquisitions and their source fingerprint against 51c886f. Scanned 1,119
+runtime files (including decompressed pages): zero literal credential occurrences.
+Runtime roots are 0700. Final-head GitHub CI is checked on PR #20. Local live
+smoke uses the existing subscription and runtime credential only. Two capped
+20-attempt runs (40 total) are retained; the clean-package acceptance is daily
+`1686535503994e51aab17f8f1671957a` and minute
+`a7e184357cc94eac8dcee7e7a8da76cc`, source revision 51c886f. Remote online workflow
+requires trusted main and a separately configured secret; no credential was
+transferred. D4 remains open until owner review/merge, then D5 is next.
