@@ -1,6 +1,6 @@
 # Bot-authored pull requests
 
-The `drift-quant-agent` GitHub App opens and maintains PRs under its bot identity.
+The `rana-codex-agent` GitHub App opens and maintains PRs under its bot identity.
 ranasid17 reviews and merges them. Git commits and pushes continue through the
 existing signed-commit setup; the app receives no write access to repository
 contents, workflows, checks, administration or merge-rule bypass.
