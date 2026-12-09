@@ -15,7 +15,7 @@ REPOSITORY = "ranasid17/drift-quant"
 REPOSITORY_ID = 1473827916
 PERMISSIONS = {"contents": "read", "issues": "write", "pull_requests": "write", "metadata": "read"}
 ROOT = Path.home() / ".config/drift/github-app"
-ALLOWED = {"pr": {"create", "edit", "view", "checks", "diff", "list"},
+ALLOWED = {"pr": {"create", "edit", "ready", "view", "checks", "diff", "list"},
            "issue": {"create", "edit", "view", "list"}}
 
 
