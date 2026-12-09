@@ -1,0 +1,18 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 3
+    assignees: [ranasid17]
+    labels: ["phase:data-foundation", "type:implementation"]
+  # Security PRs only for Python. The mirrored manifest/lock must be reviewed
+  # together; CI deliberately rejects updates that leave either one stale.
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    assignees: [ranasid17]
+    labels: ["phase:data-foundation", "type:implementation"]
