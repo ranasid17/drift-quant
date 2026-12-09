@@ -1,0 +1,24 @@
+name: Publish locked dependency inventory
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: dependency-inventory-main
+  cancel-in-progress: false
+jobs:
+  submit:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Submit exact hash-locked dependency inventory
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 scripts/submit_dependency_inventory.py > "$RUNNER_TEMP/dependency-inventory.json"
+          gh api --method POST "repos/$GITHUB_REPOSITORY/dependency-graph/snapshots" --input "$RUNNER_TEMP/dependency-inventory.json"
