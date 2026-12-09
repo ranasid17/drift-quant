@@ -297,3 +297,22 @@ smoke uses the existing subscription and runtime credential only. Two capped
 `a7e184357cc94eac8dcee7e7a8da76cc`, source revision 51c886f. Remote online workflow
 requires trusted main and a separately configured secret; no credential was
 transferred. D4 remains open until owner review/merge, then D5 is next.
+
+## Overnight data-foundation run — 9 December 2026
+
+PR20/D4 and subsequent GitHub hardening, dependency repairs and bot setup are
+merged through main 7fb06bb. This five-hour run is authorized until 07:03:47 AM
+Eastern. Scope: XOM/XLE daily history/actions for 2024-12-09..2026-12-08, preserving
+existing minute samples; no new minute requests, model work or automatic merges.
+
+The frozen daily acquisition is running under issue #30; plan
+ab1996a155fc369f9461c956032c83afdd95e309944787c49808bced8d9ccbc7,
+acquisition b7169d1d91a64ad49d7738c908bbbd8c. Preview is 86 minimum requests and
+501 expected sessions per ticker. Coverage and completion are not yet claimed.
+Private run/acquisition checkpoints are under configs/reports/overnight/.
+
+D5 issue #7 is active on codex/d5-normalization / draft PR31. Initial commits
+record the execution plan only; D5 implementation/tests remain pending. The
+bounded tasks, acceptance gates and conditional D6 stretch are in
+OVERNIGHT_DATA_FOUNDATION_PLAN.md. A 15-minute thread continuation schedule is
+active only within this window. Morning evidence belongs in OVERNIGHT_HANDOFF.md.
