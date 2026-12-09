@@ -77,3 +77,29 @@ def parquet_bytes(table, rows):
     pq.write_table(result, output, compression='zstd', version='2.6',
                    use_dictionary=False, write_statistics=True)
     return output.getvalue()
+
+
+def parquet_rows(table, content):
+    """Read and validate explicit physical types; return canonical interchange rows."""
+    result = pq.read_table(BytesIO(content))
+    if result.schema != arrow_schema(table):
+        raise ContractError('Parquet physical schema mismatch.')
+    spec = registry()['tables'][table]
+    rows = result.to_pylist()
+    from .contracts import decimal_text, instant
+    for row in rows:
+        for name, field in spec['fields'].items():
+            value = row[name]
+            if value is None:
+                continue
+            kind = field['logical_type']
+            if kind == 'decimal': row[name] = decimal_text(value)
+            elif kind == 'date': row[name] = value.isoformat()
+            elif kind == 'instant': row[name] = instant(value)
+            elif kind == 'mapping': row[name] = dict(value)
+        validate_row(table,row)
+    keys = spec['primary_key']
+    order = [tuple(r[k] for k in keys) for r in rows]
+    if order != sorted(set(order)):
+        raise ContractError('Parquet primary keys are not unique and ordered.')
+    return rows

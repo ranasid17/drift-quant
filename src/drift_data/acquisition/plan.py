@@ -8,6 +8,7 @@ from drift_data.storage.store import canonical, digest, _seal, _verify_manifest,
 from drift_data.provider.doctor import atomic
 from drift_data.provider.probe_calendar import freeze, availability_calendar
 from drift_data.provider.probe_plan import ENDPOINTS, DOCS
+from drift_data.provider.aggregate_contract import DAILY_CONTRACT
 
 VERSION="acquisition-v1"
 METHOD="regular-session-method-v2"
@@ -112,7 +113,7 @@ def create_plan(config, *, start, end=None, selection="daily", minute_start=None
                 "host":"api.polygon.io","price_method":METHOD,
                 "contracts":{k:{"id":ENDPOINTS[k],"docs_url":DOCS[k],"adjusted":False if k in {"day","minute"} else None} for k in ("identity","day","minute","dividends","splits")},
                 "policy":{"requests_per_minute":5,"base_bar_limit":5000,"daily_chunk_days":31,"action_chunk_days":90,
-                          "minute_partition":"one scheduled session","availability":"prior_eastern_calendar_day_v1"},
+                          "minute_partition":"one scheduled session","availability":"prior_eastern_calendar_day_v1","daily_timestamp_contract":DAILY_CONTRACT},
                 "estimate":{"minimum_requests":len(tasks),"minimum_rate_limited_seconds":max(0,len(tasks)-1)*12},
                 "limitations":["Requested dates are not an entitlement guarantee; denials and gaps remain explicit.",
                    "No automatic common-envelope trimming; daily/minute/action sources retain their own requested bounds.",

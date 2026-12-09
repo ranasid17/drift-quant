@@ -420,6 +420,9 @@
           },
           "availability": {
             "const": "prior_eastern_calendar_day_v1"
+          },
+          "daily_timestamp_contract": {
+            "const": "aggregates-day-et-overnight-20261207-v1"
           }
         }
       },

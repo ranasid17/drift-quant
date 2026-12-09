@@ -45,12 +45,27 @@ def main(argv=None):
     fetching.add_argument("--credentials-file")
     fetching.add_argument("--max-attempts", type=int, default=80)
     fetching.add_argument("--deadline-seconds", type=float, default=1200)
+    normalizing = commands.add_parser("normalize", help="Build a partial D5 artifact from verified saved acquisitions, offline.")
+    normalizing.add_argument("--config", required=True)
+    normalizing.add_argument("--acquisition", required=True)
+    normalizing.add_argument("--minute-acquisition", action="append", default=[], dest="minute_acquisitions")
     args = parser.parse_args(argv)
     try:
         config = load_config(args.config)
     except ConfigError as error:
         print(str(error), file=sys.stderr)
         return int(ExitCode.CONTRACT)
+    if args.command == "normalize":
+        from drift_data.normalization.run import normalize
+        from drift_data.schemas import ContractError
+        from drift_data.storage.store import StorageError
+        try:
+            result = normalize(config,args.acquisition,args.minute_acquisitions)
+        except (ContractError,StorageError,OSError,sqlite3.Error,ValueError,TypeError,KeyError):
+            print("normalization_failed",file=sys.stderr)
+            return int(ExitCode.INTEGRITY)
+        print(json.dumps(result,sort_keys=True))
+        return int(ExitCode.OK)
     if args.command in {"plan-fetch","fetch"}:
         from drift_data.acquisition.plan import create_plan
         from drift_data.acquisition.fetch import fetch

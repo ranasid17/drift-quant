@@ -1,5 +1,6 @@
 """Normalize a frozen exchange calendar without inventing missing sessions."""
-from datetime import date, datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone, time
+from .contracts import NY
 
 from drift_data.schemas import ContractError, validate_row
 
@@ -10,7 +11,7 @@ def sessions_from_calendar(calendar, start, end, calendar_hash):
     The caller must verify the calendar's source integrity and calendar_hash.
     Neighbor links refer to the supplied full calendar, not a weekday heuristic.
     """
-    if calendar.get('calendar') != 'XNYS':
+    if calendar.get('calendar') != 'XNYS' or calendar.get('timezone','America/New_York') != 'America/New_York':
         raise ContractError('Unsupported calendar.')
     try:
         lower, upper = date.fromisoformat(start), date.fromisoformat(end)
@@ -26,6 +27,12 @@ def sessions_from_calendar(calendar, start, end, calendar_hash):
             if op.utcoffset() != timedelta(0) or close.utcoffset() != timedelta(0):
                 raise ValueError()
             if not timedelta(0) < close-op <= timedelta(hours=6, minutes=30):
+                raise ValueError()
+            local_open,local_close = op.astimezone(NY),close.astimezone(NY)
+            if (day.weekday() >= 5 or local_open.date()!=day or local_close.date()!=day
+                    or local_open.time()!=time(9,30) or local_close.time() not in {time(13),time(16)}):
+                raise ValueError()
+            if parsed and op<=parsed[-1][2]:
                 raise ValueError()
             parsed.append((day, op, close))
         out = []

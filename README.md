@@ -67,3 +67,15 @@ D4 supports offline `plan-fetch` and explicit-online `fetch`, daily-first with
 independent minute plans. See [acquisition commands and failure behavior](docs/ACQUISITION.md).
 `fetch --plan PLAN_ID` is an offline cache read unless `--online` is supplied;
 resume and refresh are explicit. No normalized/return-ready dataset is claimed.
+
+
+## Offline normalization (D5)
+
+`drift-data normalize --config configs/data_v1.toml --acquisition ACQUISITION_ID`
+builds a partial Parquet artifact from verified local D4 evidence. Add explicit
+`--minute-acquisition ID` options to use preserved minute samples. It makes no
+provider requests and keeps unavailable regular-session prices explicit.
+See [NORMALIZATION.md](docs/NORMALIZATION.md) for schemas, timestamp conventions,
+reproduction and failure behavior, and [D5 acceptance](docs/D5_ACCEPTANCE_REVIEW.md)
+for the real XOM/XLE coverage and limitations. Actions/returns/readiness remain
+later packets; `dataset_ready` stays false.
