@@ -37,3 +37,26 @@ human review and the same technical gates; they are not auto-merged.
 
 The manual Polygon smoke workflow and its secrets/environment are outside this
 hardening change. No subscription calls or historical data downloads are made.
+
+A main-only workflow also submits the exact lock inventory to GitHub's dependency
+submission API after every main push. Only that job has contents:write; PR test
+jobs remain read-only. It shares the baseline detector/correlator so new main
+snapshots replace old dependency versions rather than leaving stale inventories.
+The supported requirements.txt manifest supplies normal static discovery too.
+
+## Acceptance evidence (9 December 2026)
+
+- Initial CodeQL setup run 48239742135 passed; Python and Actions analyses on main
+  both uploaded without errors.
+- A deliberate inventory mismatch at commit 8590e6f failed the required offline
+  checks (runs 48240057037 and 48240062865). PR22 reported BLOCKED. The mismatch
+  was then restored; no failed test commit reached main.
+- Technical ruleset 29081246 has no bypass actors and requires `offline` from the
+  GitHub Actions integration (15368). Review ruleset 28203723 grants only PR-based
+  administrator bypass. Technical rules also require a PR with zero approvals,
+  preventing the review bypass from permitting direct pushes.
+- Baseline dependency submission 133109506 successfully published all 16 exact
+  main-lock packages. Continued main submissions maintain that inventory.
+- Enabling alerts exposed existing build-tool advisories; issue #25 tracks their
+  deliberate remediation. Dependabot opened PR23 (wheel) and PR24 (setuptools).
+  Those PRs must update lock hashes and pass CI before merging.
