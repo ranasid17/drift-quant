@@ -15,6 +15,7 @@ from drift_data.storage.store import Store, StorageError, canonical, digest, _se
 from .auth import resolve_credential
 from .errors import FailureCode, ProviderError
 from .http import HTTPSAdapter
+from .dispatch import read_dispatch, record_dispatch, remaining_wait
 from .transport import Transport, Policy, HOSTS
 from .probe_calendar import freeze, availability_calendar
 from .probe_plan import VERSION, ENDPOINTS, DOCS, plan, url_for
@@ -39,16 +40,17 @@ def atomic(path, data):
 
 
 def implementation_hash():
-    names=("doctor.py","probe_plan.py","probe_calendar.py","probe_evidence.py","probe_review.py","transport.py","sanitize.py")
+    names=("doctor.py","probe_plan.py","probe_calendar.py","probe_evidence.py","probe_review.py","transport.py","sanitize.py","dispatch.py")
     dependencies=canonical({name:version(name) for name in ("exchange-calendars","pandas","numpy","tzdata")})
     return digest(dependencies+b"".join((Path(__file__).parent/name).read_bytes() for name in names))
 
 
 class BudgetedAdapter:
     """Count and persist a reservation before each dispatch, including retries."""
-    def __init__(self, adapter, state, maximum, deadline, persist, clock):
+    def __init__(self, adapter, state, maximum, deadline, persist, clock, reservation_hook=None):
         self.adapter,self.state,self.maximum,self.deadline=adapter,state,maximum,deadline
         self.persist,self.clock,self.used=persist,clock,0
+        self.reservation_hook=reservation_hook
 
     def send(self, url, headers, **options):
         if self.used>=self.maximum:
@@ -62,6 +64,7 @@ class BudgetedAdapter:
         self.state["invocations"][-1]["attempts_reserved"]=self.used
         try:
             self.persist()
+            if self.reservation_hook is not None:self.reservation_hook(self.state["last_dispatch_utc"])
         except OSError:
             raise StorageError("Request reservation could not be persisted") from None
         options["budget"]=min(options["budget"],remaining)
@@ -213,15 +216,11 @@ def run(config, *, online=False, host=None, as_of=None, resume=None, credentials
             persist()
             return render(state,config.reports_root)
         state["credential_present"]=True
-        budget=BudgetedAdapter(adapter if adapter is not None else HTTPSAdapter(),state,max_attempts,clock()+deadline_seconds,persist,clock)
+        budget=BudgetedAdapter(adapter if adapter is not None else HTTPSAdapter(),state,max_attempts,clock()+deadline_seconds,persist,clock,
+                               reservation_hook=lambda stamp:record_dispatch(config.data_root,stamp,atomic))
         transport=Transport(key,online=True,adapter=budget,policy=Policy(allowed_hosts=(state["host"],),max_pages=10,max_total_bytes=10*1024*1024),
                             clock=clock,sleep=sleep,wall_clock=lambda: datetime.now(timezone.utc))
-        if state.get("last_dispatch_utc"):
-            last=datetime.fromisoformat(state["last_dispatch_utc"])
-            if last.tzinfo is None:
-                raise StorageError("Invalid dispatch timestamp")
-            gap=max(0.0,12-(datetime.now(timezone.utc)-last).total_seconds())
-            transport._next_allowed=clock()+gap
+        transport._next_allowed=clock()+remaining_wait(read_dispatch(config.data_root),state.get("last_dispatch_utc"))
         try:
             while True:
                 if state["cursor"]>=len(state["tasks"]):

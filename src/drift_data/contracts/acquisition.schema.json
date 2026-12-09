@@ -1,0 +1,716 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "acquisition_plan": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "schema_version",
+      "version",
+      "plan_id",
+      "manifest_hash",
+      "selection",
+      "symbols",
+      "currency",
+      "as_of",
+      "source_fingerprint",
+      "dates",
+      "calendar",
+      "tasks",
+      "host",
+      "price_method",
+      "contracts",
+      "policy",
+      "estimate",
+      "limitations"
+    ],
+    "properties": {
+      "schema_version": {
+        "const": 1
+      },
+      "version": {
+        "const": "acquisition-v1"
+      },
+      "plan_id": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      },
+      "manifest_hash": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      },
+      "selection": {
+        "enum": [
+          "daily",
+          "minute",
+          "all"
+        ]
+      },
+      "symbols": {
+        "const": [
+          "XOM",
+          "XLE"
+        ]
+      },
+      "currency": {
+        "const": "USD"
+      },
+      "as_of": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "source_fingerprint": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      },
+      "dates": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "start",
+          "end",
+          "minute_start",
+          "actions_start",
+          "latest_calendar_eligible_end",
+          "last_requested_session"
+        ],
+        "properties": {
+          "start": {
+            "type": "string",
+            "format": "date"
+          },
+          "end": {
+            "type": "string",
+            "format": "date"
+          },
+          "minute_start": {
+            "type": "string",
+            "format": "date"
+          },
+          "actions_start": {
+            "type": "string",
+            "format": "date"
+          },
+          "latest_calendar_eligible_end": {
+            "type": "string",
+            "format": "date"
+          },
+          "last_requested_session": {
+            "type": "string",
+            "format": "date"
+          }
+        }
+      },
+      "calendar": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "calendar",
+          "timezone",
+          "exchange_calendars",
+          "tzdata",
+          "timezone_resolution",
+          "sessions"
+        ],
+        "properties": {
+          "calendar": {
+            "const": "XNYS"
+          },
+          "timezone": {
+            "const": "America/New_York"
+          },
+          "exchange_calendars": {
+            "type": "string"
+          },
+          "tzdata": {
+            "type": "string"
+          },
+          "timezone_resolution": {
+            "type": "string"
+          },
+          "sessions": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "date",
+                "open",
+                "close"
+              ],
+              "properties": {
+                "date": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "open": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "close": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              }
+            }
+          }
+        }
+      },
+      "tasks": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 50000,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "symbol",
+            "endpoint",
+            "contract",
+            "start",
+            "end",
+            "sessions"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^p[0-9]{6}$"
+            },
+            "symbol": {
+              "enum": [
+                "XOM",
+                "XLE"
+              ]
+            },
+            "endpoint": {
+              "enum": [
+                "identity",
+                "day",
+                "minute",
+                "dividends",
+                "splits"
+              ]
+            },
+            "contract": {
+              "type": "string"
+            },
+            "start": {
+              "type": "string",
+              "format": "date"
+            },
+            "end": {
+              "type": "string",
+              "format": "date"
+            },
+            "sessions": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "date",
+                  "open",
+                  "close"
+                ],
+                "properties": {
+                  "date": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "open": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "close": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "host": {
+        "const": "api.polygon.io"
+      },
+      "price_method": {
+        "const": "regular-session-method-v2"
+      },
+      "contracts": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "identity",
+          "day",
+          "minute",
+          "dividends",
+          "splits"
+        ],
+        "properties": {
+          "identity": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "docs_url",
+              "adjusted"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "docs_url": {
+                "type": "string",
+                "format": "uri"
+              },
+              "adjusted": {
+                "anyOf": [
+                  {
+                    "const": false
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          },
+          "day": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "docs_url",
+              "adjusted"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "docs_url": {
+                "type": "string",
+                "format": "uri"
+              },
+              "adjusted": {
+                "anyOf": [
+                  {
+                    "const": false
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          },
+          "minute": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "docs_url",
+              "adjusted"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "docs_url": {
+                "type": "string",
+                "format": "uri"
+              },
+              "adjusted": {
+                "anyOf": [
+                  {
+                    "const": false
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          },
+          "dividends": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "docs_url",
+              "adjusted"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "docs_url": {
+                "type": "string",
+                "format": "uri"
+              },
+              "adjusted": {
+                "anyOf": [
+                  {
+                    "const": false
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          },
+          "splits": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "docs_url",
+              "adjusted"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "docs_url": {
+                "type": "string",
+                "format": "uri"
+              },
+              "adjusted": {
+                "anyOf": [
+                  {
+                    "const": false
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "policy": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "requests_per_minute",
+          "base_bar_limit",
+          "daily_chunk_days",
+          "action_chunk_days",
+          "minute_partition",
+          "availability"
+        ],
+        "properties": {
+          "requests_per_minute": {
+            "const": 5
+          },
+          "base_bar_limit": {
+            "const": 5000
+          },
+          "daily_chunk_days": {
+            "const": 31
+          },
+          "action_chunk_days": {
+            "const": 90
+          },
+          "minute_partition": {
+            "const": "one scheduled session"
+          },
+          "availability": {
+            "const": "prior_eastern_calendar_day_v1"
+          }
+        }
+      },
+      "estimate": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "minimum_requests",
+          "minimum_rate_limited_seconds"
+        ],
+        "properties": {
+          "minimum_requests": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "minimum_rate_limited_seconds": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "limitations": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "acquisition_state": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "schema_version",
+      "manifest_hash",
+      "acquisition_id",
+      "plan_id",
+      "source_fingerprint",
+      "parent_acquisition_id",
+      "status",
+      "attempts_total",
+      "last_dispatch_utc",
+      "invocations",
+      "retrieval_interval",
+      "partitions"
+    ],
+    "properties": {
+      "schema_version": {
+        "const": 1
+      },
+      "manifest_hash": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      },
+      "acquisition_id": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{32}$"
+      },
+      "plan_id": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      },
+      "source_fingerprint": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      },
+      "parent_acquisition_id": {
+        "anyOf": [
+          {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "status": {
+        "enum": [
+          "initialized",
+          "running",
+          "incomplete",
+          "complete",
+          "interrupted",
+          "credentials_unavailable",
+          "authentication_failed",
+          "attempt_budget_exhausted",
+          "deadline_exceeded"
+        ]
+      },
+      "attempts_total": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "last_dispatch_utc": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "invocations": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "started_at",
+            "max_attempts",
+            "attempts_reserved"
+          ],
+          "properties": {
+            "started_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "max_attempts": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5000
+            },
+            "attempts_reserved": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "stop_reason": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "retrieval_interval": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "start",
+          "end"
+        ],
+        "properties": {
+          "start": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "end": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "partitions": {
+        "type": "object",
+        "patternProperties": {
+          "^p[0-9]{6}$": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "status",
+              "snapshot_id",
+              "snapshots",
+              "diagnostic",
+              "failure"
+            ],
+            "properties": {
+              "status": {
+                "enum": [
+                  "pending",
+                  "incomplete",
+                  "denied",
+                  "quarantined",
+                  "complete"
+                ]
+              },
+              "snapshot_id": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{32}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "snapshots": {
+                "type": "array",
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$"
+                }
+              },
+              "diagnostic": {
+                "anyOf": [
+                  {
+                    "type": "object"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "failure": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "code",
+                      "http_status",
+                      "attempts",
+                      "body_hash"
+                    ],
+                    "properties": {
+                      "code": {
+                        "enum": [
+                          "attempt_budget_exhausted",
+                          "online_required",
+                          "credential_unavailable",
+                          "unsafe_request",
+                          "authentication_failed",
+                          "access_denied_unknown",
+                          "entitlement_denied",
+                          "endpoint_unavailable",
+                          "request_rejected",
+                          "invalid_response",
+                          "redirect_rejected",
+                          "retry_exhausted",
+                          "deadline_exceeded",
+                          "response_limit_exceeded",
+                          "page_limit_exceeded",
+                          "pagination_cycle"
+                        ]
+                      },
+                      "http_status": {
+                        "anyOf": [
+                          {
+                            "type": "integer",
+                            "minimum": 100,
+                            "maximum": 599
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "attempts": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "body_hash": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "pattern": "^[0-9a-f]{64}$"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "additionalProperties": false,
+        "minProperties": 1
+      }
+    }
+  }
+}

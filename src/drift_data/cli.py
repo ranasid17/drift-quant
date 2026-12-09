@@ -27,12 +27,59 @@ def main(argv=None):
     review = commands.add_parser("review-probes", help="Reassess selected saved probe evidence offline.")
     review.add_argument("--config", required=True)
     review.add_argument("--probe", action="append", required=True, dest="probes")
+    planning = commands.add_parser("plan-fetch", help="Freeze an offline daily-first acquisition plan.")
+    planning.add_argument("--config", required=True)
+    planning.add_argument("--start", required=True)
+    planning.add_argument("--end")
+    planning.add_argument("--selection", choices=("daily","minute","all"), default="daily")
+    planning.add_argument("--minute-start")
+    planning.add_argument("--actions-start")
+    planning.add_argument("--as-of")
+    fetching = commands.add_parser("fetch", help="Read verified cache offline or acquire with explicit --online.")
+    fetching.add_argument("--config", required=True)
+    selection=fetching.add_mutually_exclusive_group(required=True)
+    selection.add_argument("--plan", dest="plan_id")
+    selection.add_argument("--resume")
+    selection.add_argument("--refresh")
+    fetching.add_argument("--online", action="store_true")
+    fetching.add_argument("--credentials-file")
+    fetching.add_argument("--max-attempts", type=int, default=80)
+    fetching.add_argument("--deadline-seconds", type=float, default=1200)
     args = parser.parse_args(argv)
     try:
         config = load_config(args.config)
     except ConfigError as error:
         print(str(error), file=sys.stderr)
         return int(ExitCode.CONTRACT)
+    if args.command in {"plan-fetch","fetch"}:
+        from drift_data.acquisition.plan import create_plan
+        from drift_data.acquisition.fetch import fetch
+        from drift_data.provider.errors import ProviderError, FailureCode
+        from drift_data.storage.store import StorageError
+        try:
+            if args.command=="plan-fetch":
+                captured=datetime.fromisoformat(args.as_of.replace("Z","+00:00")) if args.as_of else None
+                result=create_plan(config,start=args.start,end=args.end,selection=args.selection,
+                                   minute_start=args.minute_start,actions_start=args.actions_start,as_of=captured)
+                print(json.dumps({k:result[k] for k in ("plan_id","selection","dates","estimate")},sort_keys=True))
+                return int(ExitCode.OK)
+            result=fetch(config,plan_id=args.plan_id,resume=args.resume,refresh=args.refresh,online=args.online,
+                         credentials_file=args.credentials_file,max_attempts=args.max_attempts,deadline_seconds=args.deadline_seconds)
+        except ProviderError as error:
+            print(error.code.value,file=sys.stderr)
+            return int(ExitCode.CONTRACT if error.code==FailureCode.OFFLINE else ExitCode.ACCESS)
+        except (StorageError,OSError,sqlite3.Error):
+            print("acquisition_integrity_failed",file=sys.stderr)
+            return int(ExitCode.INTEGRITY)
+        except (ValueError,TypeError,KeyError):
+            print("acquisition_contract_failed",file=sys.stderr)
+            return int(ExitCode.CONTRACT)
+        safe={k:result[k] for k in ("acquisition_id","plan_id","status","dataset_ready")}
+        if "groups" in result:safe.update(groups=result["groups"],attempts_total=result["attempts_total"])
+        print(json.dumps(safe,sort_keys=True))
+        if result["status"] in {"credentials_unavailable","authentication_failed"}:return int(ExitCode.ACCESS)
+        if result["status"]!="complete":return int(ExitCode.INCOMPLETE)
+        return int(ExitCode.OK if all(not g["requested"] or g["coverage_complete"] for g in result["groups"].values()) else ExitCode.QUALITY)
     if args.command == "review-probes":
         from drift_data.provider.probe_review import review
         from drift_data.provider.errors import ProviderError
