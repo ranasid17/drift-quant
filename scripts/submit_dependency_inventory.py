@@ -4,7 +4,9 @@ import json
 import os
 import re
 from pathlib import Path
-import check_dependency_inventory  # Reject mirror drift before submitting.
+from check_dependency_inventory import check
+
+check(Path(__file__).resolve().parents[1])  # Reject project/lock/mirror drift.
 
 root = Path(__file__).resolve().parents[1]
 resolved = {}
@@ -13,7 +15,7 @@ for name, version in re.findall(r"^([\w.-]+)==([^\s\\]+)", (root / "requirements
     resolved[name] = {
         "package_url": f"pkg:pypi/{name}@{version}",
         "relationship": "direct" if name in {"jsonschema", "exchange-calendars", "setuptools", "wheel"} else "indirect",
-        "scope": "development" if name in {"setuptools", "wheel"} else "runtime",
+        "scope": "development" if name in {"setuptools", "wheel", "packaging"} else "runtime",
     }
 if not resolved:
     raise SystemExit("Empty dependency inventory")
