@@ -1,0 +1,121 @@
+"""Exercise bot authentication without contacting GitHub or using a real app key."""
+import base64
+import importlib.util
+import io
+import json
+import os
+from pathlib import Path
+import subprocess
+import tempfile
+import unittest
+from unittest.mock import patch
+from contextlib import redirect_stderr
+
+ROOT = Path(__file__).resolve().parents[1]
+spec = importlib.util.spec_from_file_location("github_app", ROOT / "scripts/github_app.py")
+app = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(app)
+
+
+class GitHubAppTests(unittest.TestCase):
+    def test_rs256_signature_and_bounded_clock_claims(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            key = root / "synthetic.pem"
+            subprocess.run(["openssl", "genpkey", "-algorithm", "RSA", "-pkeyopt", "rsa_keygen_bits:2048", "-out", str(key)], capture_output=True, check=True)
+            key.chmod(0o600)
+            token = app.jwt("123", key, now=1000)
+            header, payload, signature = token.split(".")
+            decode = lambda value: base64.urlsafe_b64decode(value + "=" * (-len(value) % 4))
+            self.assertEqual(json.loads(decode(header))["alg"], "RS256")
+            self.assertEqual(json.loads(decode(payload)), {"iss": "123", "iat": 940, "exp": 1540})
+            public = root / "public.pem"
+            result = subprocess.run(["openssl", "pkey", "-in", str(key), "-pubout"], capture_output=True, check=True)
+            public.write_bytes(result.stdout)
+            signed = root / "signature"
+            signed.write_bytes(decode(signature))
+            subprocess.run(["openssl", "dgst", "-sha256", "-verify", str(public), "-signature", str(signed)], input=(header + "." + payload).encode(), capture_output=True, check=True)
+
+    def test_world_readable_and_symlink_keys_rejected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            key = Path(directory) / "key"
+            key.write_text("synthetic")
+            key.chmod(0o644)
+            with self.assertRaises(app.AppError):
+                app.private_file(key)
+            key.chmod(0o600)
+            link = Path(directory) / "link"
+            link.symlink_to(key)
+            with self.assertRaises(app.AppError):
+                app.private_file(link)
+
+    def test_excess_or_missing_permissions_rejected(self):
+        for permissions in [dict(app.PERMISSIONS, administration="write"), dict(app.PERMISSIONS, contents="write"), {"contents": "read"}]:
+            with self.subTest(permissions=permissions), self.assertRaises(app.AppError):
+                app.check_permissions(permissions)
+
+    def test_token_request_is_explicitly_repository_and_permission_scoped(self):
+        replies = [{"token": "SYNTHETIC", "permissions": app.PERMISSIONS}, {"total_count": 1, "repositories": [{"id": app.REPOSITORY_ID}]}]
+        with patch.object(app, "api", side_effect=replies) as api:
+            self.assertEqual(app.mint("JWT", 12), "SYNTHETIC")
+            self.assertEqual(api.call_args_list[0].args, ("POST", "/app/installations/12/access_tokens", "JWT", {"repository_ids": [app.REPOSITORY_ID], "permissions": app.PERMISSIONS}))
+
+    def test_wrong_repository_token_revoked_before_any_gh_command(self):
+        with patch.object(app, "api", side_effect=[{"token": "SYNTHETIC", "permissions": app.PERMISSIONS}, {"total_count": 2, "repositories": []}, {}]) as api:
+            with self.assertRaises(app.AppError):
+                app.mint("JWT", 12)
+            self.assertEqual(api.call_args_list[-1].args, ("DELETE", "/installation/token", "SYNTHETIC"))
+
+    def test_owner_and_all_repository_installation_rejected(self):
+        metadata = {"owner": {"login": "ranasid17"}, "permissions": app.PERMISSIONS}
+        for installed in [{"account": {"login": "other"}, "repository_selection": "selected"}, {"account": {"login": "ranasid17"}, "repository_selection": "all"}]:
+            with patch.object(app, "jwt", return_value="JWT"), patch.object(app, "api", side_effect=[metadata, installed]):
+                with self.assertRaises(app.AppError):
+                    app.installation("123", Path("unused"))
+
+    def test_privileged_commands_and_repository_overrides_rejected(self):
+        for arguments in [["auth", "token"], ["api", "/user"], ["pr", "merge", "1"], ["pr", "review", "1", "--approve"], ["pr", "view", "1", "--repo=other/repo"], ["pr", "create", "--web"]]:
+            with self.subTest(arguments=arguments), patch.object(app.subprocess, "run") as run:
+                with self.assertRaises(app.AppError):
+                    app.run_gh(arguments, "SYNTHETIC")
+                run.assert_not_called()
+
+    def test_gh_environment_is_per_process_and_debug_is_removed(self):
+        with patch.dict(os.environ, {"GH_TOKEN": "OWNER", "GH_DEBUG": "api", "GH_HTTP_UNIX_SOCKET": "bad", "GITHUB_TOKEN": "OTHER"}), patch.object(app.subprocess, "run") as run:
+            run.return_value.returncode = 0
+            self.assertEqual(app.run_gh(["pr", "view", "1"], "SYNTHETIC"), 0)
+            env = run.call_args.kwargs["env"]
+            self.assertEqual(env["GH_TOKEN"], "SYNTHETIC")
+            self.assertNotIn("GH_DEBUG", env)
+            self.assertNotIn("GH_HTTP_UNIX_SOCKET", env)
+            self.assertNotIn("GITHUB_TOKEN", env)
+            self.assertEqual(os.environ["GH_TOKEN"], "OWNER")
+            self.assertEqual(run.call_args.args[0][-2:], ["--repo", app.REPOSITORY])
+
+    def test_failure_is_sanitized_and_token_revoked(self):
+        config = {"issuer": "123", "installation_id": 12, "slug": "drift-quant-agent"}
+        error_output = io.StringIO()
+        with patch.object(app, "load_config", return_value=config), patch.object(app, "installation", return_value=("JWT", {"slug": config["slug"]}, {"id": 12})), patch.object(app, "mint", return_value="SYNTHETIC"), patch.object(app, "run_gh", side_effect=app.AppError("SECRET_VALUE")), patch.object(app, "api", return_value={}) as api, patch.object(app.sys, "argv", ["github_app.py", "gh", "pr", "view", "1"]), redirect_stderr(error_output):
+            self.assertEqual(app.main(), 2)
+            api.assert_called_once_with("DELETE", "/installation/token", "SYNTHETIC")
+        self.assertNotIn("SECRET_VALUE", error_output.getvalue())
+
+    def test_config_import_owner_only_and_no_overwrite(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "synthetic.pem"
+            source.write_text("SYNTHETIC PRIVATE KEY")
+            source.chmod(0o600)
+            target = root / "private-app"
+            metadata = {"slug": "drift-quant-agent"}
+            with patch.object(app, "ROOT", target), patch.object(app, "installation", return_value=("JWT", metadata, {"id": 12})), patch.object(app, "mint", return_value="SYNTHETIC"), patch.object(app, "api", return_value={}):
+                app.save_config("123", source)
+                self.assertEqual(target.stat().st_mode & 0o777, 0o700)
+                for filename in ["config.json", "private-key.pem"]:
+                    self.assertEqual((target / filename).stat().st_mode & 0o777, 0o600)
+                self.assertNotIn("PRIVATE KEY", (target / "config.json").read_text())
+                with self.assertRaises(app.AppError):
+                    app.save_config("123", source)
+
+    def test_authenticated_api_redirects_are_blocked(self):
+        self.assertIsNone(app.NoRedirect().redirect_request(None, None, 302, "", {}, "https://other.invalid"))
