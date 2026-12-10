@@ -1,0 +1,409 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "contract",
+    "vendor_event_completeness",
+    "historical_availability",
+    "scope_start",
+    "scope_end",
+    "page_chains",
+    "decisions",
+    "transitions",
+    "request_coverage_complete",
+    "limitations"
+  ],
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "contract": {
+      "const": {
+        "version": "massive-actions-v1-d6-1",
+        "dividends": "/stocks/v1/dividends; ex_dividend_date inclusive; no distribution filter",
+        "splits": "/stocks/v1/splits; execution_date inclusive; no adjustment filter",
+        "cash": "cash_amount is original event-share cash; split_adjusted_cash_amount is current-share restatement, never substituted",
+        "ratio": "split_to / split_from; new shares per old share; never historical_adjustment_factor",
+        "same_day": "split/cash units and multiple share changes unresolved without independent ordering evidence",
+        "assurance": "complete saved queries do not independently certify the vendor event database",
+        "docs": [
+          "https://massive.com/docs/rest/stocks/corporate-actions/dividends",
+          "https://massive.com/docs/rest/stocks/corporate-actions/splits",
+          "https://massive.com/knowledge-base/article/does-massive-adjust-historic-dividends-for-splits"
+        ]
+      }
+    },
+    "vendor_event_completeness": {
+      "const": "unverified"
+    },
+    "historical_availability": {
+      "const": "unknown"
+    },
+    "scope_start": {
+      "$ref": "#/$defs/date"
+    },
+    "scope_end": {
+      "$ref": "#/$defs/date"
+    },
+    "page_chains": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "task",
+          "status",
+          "snapshot_id",
+          "pages",
+          "page_chain_hash"
+        ],
+        "properties": {
+          "task": {
+            "type": "object"
+          },
+          "status": {
+            "type": "string",
+            "minLength": 1
+          },
+          "snapshot_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "pages": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "ref",
+                "retrieved_at"
+              ],
+              "properties": {
+                "ref": {
+                  "$ref": "#/$defs/source_ref"
+                },
+                "retrieved_at": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              }
+            }
+          },
+          "page_chain_hash": {
+            "$ref": "#/$defs/hash"
+          }
+        }
+      }
+    },
+    "decisions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "instrument_id",
+          "action_key",
+          "reasons",
+          "payment_metadata_reasons",
+          "payment_metadata_ready",
+          "split_factor"
+        ],
+        "properties": {
+          "instrument_id": {
+            "enum": [
+              "XOM",
+              "XLE"
+            ]
+          },
+          "action_key": {
+            "$ref": "#/$defs/hash"
+          },
+          "reasons": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uniqueItems": true
+          },
+          "payment_metadata_reasons": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uniqueItems": true
+          },
+          "payment_metadata_ready": {
+            "type": "boolean"
+          },
+          "split_factor": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/decimal"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "transitions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "instrument_id",
+          "session_date",
+          "previous_session",
+          "actions_valid",
+          "split_factor",
+          "cash_per_prior_share",
+          "payment_metadata_ready",
+          "action_keys",
+          "reasons"
+        ],
+        "properties": {
+          "instrument_id": {
+            "enum": [
+              "XOM",
+              "XLE"
+            ]
+          },
+          "session_date": {
+            "$ref": "#/$defs/date"
+          },
+          "previous_session": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/date"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "actions_valid": {
+            "type": "boolean"
+          },
+          "split_factor": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/decimal"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "cash_per_prior_share": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/decimal"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "payment_metadata_ready": {
+            "type": "boolean"
+          },
+          "action_keys": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/hash"
+            }
+          },
+          "reasons": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uniqueItems": true
+          }
+        }
+      }
+    },
+    "request_coverage_complete": {
+      "type": "boolean"
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:drift:d6:action-report:v1",
+  "$defs": {
+    "text": {
+      "type": "string",
+      "minLength": 1
+    },
+    "date": {
+      "type": "string",
+      "format": "date"
+    },
+    "instant": {
+      "type": "string",
+      "format": "utc-microsecond"
+    },
+    "hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "decimal": {
+      "type": "string",
+      "format": "decimal28-12"
+    },
+    "float": {
+      "type": "number",
+      "minimum": -1.7976931348623157e+308,
+      "maximum": 1.7976931348623157e+308
+    },
+    "integer": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "bool": {
+      "type": "boolean"
+    },
+    "reasons": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "missing_bar",
+          "missing_boundary_minute",
+          "invalid_price",
+          "invalid_volume",
+          "duplicate_conflict",
+          "adjustment_mismatch",
+          "identity_unverified",
+          "action_coverage_unknown",
+          "ambiguous_action_units",
+          "unsupported_action",
+          "continuity_blocked",
+          "price_semantics_unverified",
+          "initial_seed",
+          "previous_close_missing",
+          "payment_date_missing"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "strings": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "mapping": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "source_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "snapshot_id",
+        "partition_id",
+        "page_index",
+        "json_pointer",
+        "content_hash"
+      ],
+      "properties": {
+        "snapshot_id": {
+          "$ref": "#/$defs/text"
+        },
+        "partition_id": {
+          "$ref": "#/$defs/text"
+        },
+        "page_index": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "json_pointer": {
+          "type": "string",
+          "pattern": "^(|/.*)$"
+        },
+        "content_hash": {
+          "$ref": "#/$defs/hash"
+        }
+      }
+    },
+    "source_refs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/source_ref"
+      }
+    },
+    "readiness": {
+      "enum": [
+        "ready",
+        "partial",
+        "blocked"
+      ]
+    },
+    "lifecycle": {
+      "enum": [
+        "staging",
+        "incomplete",
+        "quarantined",
+        "published"
+      ]
+    },
+    "capabilities": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "raw_prices_ready",
+        "regular_session_prices_ready",
+        "total_returns_ready",
+        "aligned_pair_ready",
+        "payment_metadata_ready"
+      ],
+      "properties": {
+        "raw_prices_ready": {
+          "$ref": "#/$defs/readiness"
+        },
+        "regular_session_prices_ready": {
+          "$ref": "#/$defs/readiness"
+        },
+        "total_returns_ready": {
+          "$ref": "#/$defs/readiness"
+        },
+        "aligned_pair_ready": {
+          "$ref": "#/$defs/readiness"
+        },
+        "payment_metadata_ready": {
+          "$ref": "#/$defs/readiness"
+        }
+      }
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer",
+        "minimum": 0
+      }
+    }
+  }
+}

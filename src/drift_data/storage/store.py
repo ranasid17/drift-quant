@@ -106,7 +106,7 @@ class Store:
             raise StorageError("invalid lock timeout")
         self.lock_timeout = lock_timeout
         self.root.mkdir(parents=True, exist_ok=True)
-        for part in ("raw", "datasets", "audits", "staging", "locks"):
+        for part in ("raw", "datasets", "audits", "normalizations", "staging", "locks"):
             (self.root / part).mkdir(exist_ok=True)
         with self._db() as db:
             db.execute("CREATE TABLE IF NOT EXISTS objects (kind TEXT NOT NULL, id TEXT NOT NULL, manifest_hash TEXT NOT NULL, PRIMARY KEY(kind,id))")
@@ -587,7 +587,7 @@ class Store:
         with self._db() as db:
             rows = set(db.execute("SELECT kind,id FROM objects"))
         found = set()
-        for kind, directory in (("snapshot",self.root/"raw"),("dataset",self.root/"datasets")):
+        for kind, directory in (("snapshot",self.root/"raw"),("dataset",self.root/"datasets"),("normalization",self.root/"normalizations")):
             for item in directory.iterdir():
                 if item.is_dir() and (item / "manifest.json").is_file():
                     found.add((kind,item.name))
