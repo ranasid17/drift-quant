@@ -64,7 +64,7 @@ def read_state(config,acquisition,store=None):
             raise StorageError("Acquisition lineage mismatch")
         if part["status"] in {"complete","quarantined"}:
             pages=read_pages(store,plan,task,part["snapshot_id"])
-            actual=diagnose(task,pages)
+            actual=diagnose(task,pages,daily_contract=plan["policy"].get("daily_timestamp_contract"))
             if actual!=part["diagnostic"] or bool(actual["errors"])!=(part["status"]=="quarantined"):
                 raise StorageError("Acquisition diagnostic mismatch")
     if state["status"]=="complete":
@@ -240,7 +240,7 @@ def fetch(config, *, plan_id=None, resume=None, refresh=None, online=False,
 
 def _record_success(store,plan,state,task,snapshot):
     pages=read_pages(store,plan,task,snapshot)
-    diagnostic=diagnose(task,pages)
+    diagnostic=diagnose(task,pages,daily_contract=plan["policy"].get("daily_timestamp_contract"))
     state["partitions"][task["id"]].update(status="quarantined" if diagnostic["errors"] else "complete",diagnostic=diagnostic,failure=None)
     starts=[p.started_at for p in pages];ends=[p.retrieved_at for p in pages]
     interval=state["retrieval_interval"]

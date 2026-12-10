@@ -297,3 +297,50 @@ smoke uses the existing subscription and runtime credential only. Two capped
 `a7e184357cc94eac8dcee7e7a8da76cc`, source revision 51c886f. Remote online workflow
 requires trusted main and a separately configured secret; no credential was
 transferred. D4 remains open until owner review/merge, then D5 is next.
+
+## Overnight data-foundation run — 9 December 2026
+
+PR20/D4 and subsequent GitHub hardening, dependency repairs and bot setup are
+merged through main 7fb06bb. This five-hour run is authorized until 07:03:47 AM
+Eastern. Scope: XOM/XLE daily history/actions for 2024-12-09..2026-12-08, preserving
+existing minute samples; no new minute requests, model work or automatic merges.
+
+The frozen daily acquisition is running under issue #30; plan
+ab1996a155fc369f9461c956032c83afdd95e309944787c49808bced8d9ccbc7,
+acquisition b7169d1d91a64ad49d7738c908bbbd8c. Preview is 86 minimum requests and
+501 expected sessions per ticker. Coverage and completion are not yet claimed.
+Private run/acquisition checkpoints are under configs/reports/overnight/.
+
+D5 issue #7 is active on codex/d5-normalization / draft PR31. Initial commits
+record the execution plan only; D5 implementation/tests remain pending. The
+bounded tasks, acceptance gates and conditional D6 stretch are in
+OVERNIGHT_DATA_FOUNDATION_PLAN.md. A 15-minute thread continuation schedule is
+active only within this window. Morning evidence belongs in OVERNIGHT_HANDOFF.md.
+
+
+## Approved resumption and D5 acceptance — 9 December 2026
+
+This supersedes the overnight running/planning-only checkpoint above. The owner
+paused that run, then approved docs/RESUMPTION_PLAN.md. Four additional provider
+requests completed the bounded resume: 88 total attempts, 36 complete action
+queries. Two daily partitions retain original legacy quarantines; D5 revalidates
+them under the documented December 7 timestamp change, without rewriting raw
+states. Both symbols have 501 daily observations in the requested interval.
+
+D5 implementation is complete for review in PR31 / issue7: verified source/row
+provenance, typed identities and observed aliases, 501 frozen sessions, 1422
+vendor bars, 1002 expected session-price rows, explicit gaps, deterministic
+Parquet, partial atomic publication and offline reproduction. Preserved minute
+samples support one regular-session opening/closing date per symbol. Daily
+wider-scope values never substitute. Dataset readiness remains false.
+
+Native installed-package acceptance: 177 offline tests passed in 44.381 seconds;
+dependency inventory, pip consistency and diff checks pass. The PR remains draft
+until fresh final-head offline/CodeQL checks pass; its live review status is
+recorded on GitHub. No owner approval/merge is performed by the agent. Project3
+has Todo/In Progress/Done; status:in-review labels indicate prepared review while
+items stay In Progress until human merge. The overnight heartbeat is paused.
+
+Artifact: 6be19ef4274ea00171b02bf0b366391d77574c3d49e3c070f4ce9ed9947e7520.
+Schema/commands: NORMALIZATION.md. Acceptance mapping: D5_ACCEPTANCE_REVIEW.md.
+Evidence/next steps: RESUMPTION_HANDOFF.md. No D6 or later implementation started.

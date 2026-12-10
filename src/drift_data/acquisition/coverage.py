@@ -7,6 +7,8 @@ from zoneinfo import ZoneInfo
 from drift_data.provider.probe_calendar import milliseconds
 from drift_data.provider.probe_evidence import identity_details
 from drift_data.provider.sanitize import decode, RawNumber
+from drift_data.provider.aggregate_contract import DAILY_CONTRACT, daily_label
+from drift_data.storage.store import StorageError
 
 NY=ZoneInfo("America/New_York")
 
@@ -29,7 +31,9 @@ def url_for(task, host):
     return "https://"+host+path+"?"+urlencode(query)
 
 
-def diagnose(task, pages):
+def diagnose(task, pages, *, daily_contract=None):
+    if daily_contract not in {None,DAILY_CONTRACT}:
+        raise StorageError("Unknown daily timestamp contract")
     rows=[];refs=[];errors=[]
     for page in pages:
         payload=decode(page.sanitized_body)
@@ -54,7 +58,7 @@ def diagnose(task, pages):
             try:
                 if not isinstance(row.get("t"),RawNumber) or not str(row["t"]).isdigit(): raise ValueError()
                 stamp=int(row["t"]);times.append(stamp)
-                day=datetime.fromtimestamp(stamp/1000,timezone.utc).astimezone(NY).date().isoformat();days.append(day)
+                day=(daily_label(datetime.fromtimestamp(stamp/1000,timezone.utc)) if endpoint=="day" and daily_contract else datetime.fromtimestamp(stamp/1000,timezone.utc).astimezone(NY).date().isoformat());days.append(day)
                 if not task["start"]<=day<=task["end"]: errors.append("observations_outside_request")
                 values={k:Decimal(row[k]) for k in ("o","h","l","c","v") if isinstance(row.get(k),RawNumber)}
                 if len(values)!=5 or any(not v.is_finite() for v in values.values()) or any(values[k]<=0 for k in ("o","h","l","c")) or values["v"]<0:
@@ -66,7 +70,7 @@ def diagnose(task, pages):
         if endpoint=="day":
             expected={s["date"] for s in task["sessions"]}
             if len(days)!=len(set(days)) or set(days)-expected: errors.append("unexpected_daily_session")
-            if any(datetime.fromtimestamp(t/1000,NY).time().isoformat()!="00:00:00" for t in times): errors.append("unexpected_daily_timestamp")
+            if daily_contract is None and any(datetime.fromtimestamp(t/1000,NY).time().isoformat()!="00:00:00" for t in times): errors.append("unexpected_daily_timestamp")
             outcome["missing"]=sorted(expected-set(days))
         else:
             session=task["sessions"][0]
