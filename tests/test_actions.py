@@ -213,7 +213,8 @@ class ActionTests(unittest.TestCase):
             if change=='shape':broken['extra']=True
             if change=='spine':broken['transitions'].pop()
             with self.assertRaises(ContractError):validate_action_report(tables,broken)
-        bad_tables=deepcopy(tables);bad_tables['action_coverage'][0]['no_events']=True
+        bad_tables=deepcopy(tables)
+        next(r for r in bad_tables['action_coverage'] if r['instrument_id']=='XOM' and r['action_type']=='dividends')['no_events']=True
         with self.assertRaises(ContractError):validate_action_report(bad_tables,report)
 
     def test_partition_order_has_same_logical_outputs(self):

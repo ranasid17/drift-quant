@@ -360,3 +360,16 @@ transition records, zero network requests and unchanged acquisition journals.
 The final revision's installed suite, saved-data rebuild and fresh CI are pending;
 those results will supersede this checkpoint before review readiness is claimed.
 No new provider requests, minute acquisition, model work, approval or merge.
+
+### D6 final local acceptance — PR34
+
+This supersedes D6's initial pending checkpoint above. The installed offline suite
+passes 201 tests in 56.779 seconds. Final-source saved-data builds reproduced
+7aa70b96d308a8ca03057bd6bff78625492044d67c3f93750c2cd76bc71b2c6a, with 17 supported
+actions, 36 complete query intervals and 1002 action-only transition records.
+All source row pointers, unchanged acquisition journals and unchanged original D5
+artifact were verified with network blocked; no provider requests were made.
+Dependency inventory, pip consistency and whitespace checks pass. Full acceptance
+mapping is D6_ACCEPTANCE_REVIEW.md. Fresh final-head offline/CodeQL results belong
+on PR34 before it leaves draft. Issue #8 remains open pending human review/merge;
+Project3 stays In Progress with status:in-review once checks pass. No D7 started.
