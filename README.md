@@ -79,3 +79,10 @@ See [NORMALIZATION.md](docs/NORMALIZATION.md) for schemas, timestamp conventions
 reproduction and failure behavior, and [D5 acceptance](docs/D5_ACCEPTANCE_REVIEW.md)
 for the real XOM/XLE coverage and limitations. Actions/returns/readiness remain
 later packets; `dataset_ready` stays false.
+
+
+Daily-return derivation is offline: use `drift-data derive-returns --config
+configs/data_v1.toml --normalization D6_NORMALIZATION_ID`. It creates separate
+daily price, adjacent total-return and aligned XOM/XLE tables from saved D6 data.
+See [DAILY_RETURNS.md](docs/DAILY_RETURNS.md) for formulas, gaps, lineage and local
+commands. These partial artifacts retain `dataset_ready=false` pending D8 audits.

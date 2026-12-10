@@ -58,7 +58,7 @@ class SchemaTests(unittest.TestCase):
     def test_all_expected_contracts_packaged_and_valid(self):
         expected = {"instruments", "aliases", "sessions", "capabilities", "raw_request_manifest",
                     "vendor_bars", "session_prices", "actions", "action_coverage", "returns",
-                    "aligned_pair", "quality_issues", "dataset_manifest"}
+                    "aligned_pair", "quality_issues", "dataset_manifest", "daily_prices"}
         self.assertEqual(set(registry()["tables"]), expected)
         for name, entry in registry()["tables"].items():
             schema = schema_for(name)
@@ -113,7 +113,7 @@ class SchemaTests(unittest.TestCase):
         row=dict(schema_version=1,dataset_id="a"*64,instrument_id="xom",session_date="2026-11-25",
                  previous_expected_session="2026-11-24",previous_price_key=["a"*64,"xom","2026-11-24"],
                  current_price_key=["a"*64,"xom","2026-11-25"],split_factor="1",cash_per_prior_share="0",
-                 price_return=0.0,total_return=0.0,valid=True,reasons=[],action_keys=[],segment_id="1",total_return_index=100.0)
+                 price_return=0.0,total_return=0.0,valid=True,reasons=[],action_keys=[],segment_id="1",total_return_index=100.0,price_method="vendor-daily-unadjusted-close-v1")
         validate_row("returns", row)
         for value in [float("nan"),float("inf"),float("-inf"),10**400,True]:
             with self.assertRaises(ContractError):

@@ -373,3 +373,30 @@ Dependency inventory, pip consistency and whitespace checks pass. Full acceptanc
 mapping is D6_ACCEPTANCE_REVIEW.md. Fresh final-head offline/CodeQL results belong
 on PR34 before it leaves draft. Issue #8 remains open pending human review/merge;
 Project3 stays In Progress with status:in-review once checks pass. No D7 started.
+
+
+## D7 daily-first implementation — 10 December 2026
+
+Owner merged D6 PR34 and dependency PRs #32/#33; D7 starts from main `65c5d02`.
+Issue #9 is In Progress on codex/d7-daily-returns. The owner prioritized daily
+history and removed official exchange-close acquisition as a prerequisite.
+Offline derive-returns adds daily_prices, returns and aligned_pair to a verified
+D6 parent; minute session_prices retain their meaning. See DAILY_RETURNS.md and
+D7_SCOPE_AMENDMENT.md. D8 readiness audits,
+models and further acquisition are not part of this change. Final acceptance and
+GitHub check evidence will be recorded on the PR before requesting review.
+
+
+### D7 final local acceptance
+
+Installed-package offline suite: 220 tests pass in 55.904 seconds (19 new D7 tests).
+Dependency inventory, pip consistency and whitespace checks pass. Saved-history
+acceptance rebuilt `2e54d3190717fd8c1f9b33bebf2bc45d61a2550c01c069005024e88f1a5dc34f`
+identically twice from D6 `7aa70b96d308a8ca03057bd6bff78625492044d67c3f93750c2cd76bc71b2c6a`:
+1002 daily prices, 1002 returns (1000 valid), 501 pair sessions (500 valid return
+pairs), one index segment per ticker. Networking was blocked, provider credentials
+removed, and all acquisition state files plus original D5/D6 artifacts were
+unchanged. Private evidence: configs/reports/resumption/D7_VERIFICATION.json.
+Dataset readiness remains false; historical identity/event/delivery assurance is
+not established by valid numerical returns. Fresh PR/push offline and CodeQL checks
+are required before requesting human review. No D8 implementation started.

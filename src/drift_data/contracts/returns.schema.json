@@ -176,7 +176,8 @@
     "reasons",
     "action_keys",
     "segment_id",
-    "total_return_index"
+    "total_return_index",
+    "price_method"
   ],
   "properties": {
     "schema_version": {
@@ -295,6 +296,9 @@
           "type": "null"
         }
       ]
+    },
+    "price_method": {
+      "$ref": "#/$defs/text"
     }
   }
 }

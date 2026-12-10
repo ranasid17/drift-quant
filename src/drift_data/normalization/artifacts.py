@@ -18,9 +18,11 @@ TABLES = ('instruments','aliases','sessions','vendor_bars','session_prices')
 
 
 D6_TABLES = TABLES + ('actions','action_coverage')
+D7_TABLES = D6_TABLES + ('daily_prices','returns','aligned_pair')
+D7_MANIFEST_VALIDATOR = Draft202012Validator(json.loads(files('drift_data').joinpath('contracts/return_normalization_manifest.schema.json').read_text()))
 
 def validate_tables(tables, identifier):
-    if set(tables) not in (set(TABLES),set(D6_TABLES)):
+    if set(tables) not in (set(TABLES),set(D6_TABLES),set(D7_TABLES)):
         raise ContractError('Normalization requires all D5 tables.')
     for name, rows in tables.items():
         keys = registry()['tables'][name]['primary_key']
@@ -53,6 +55,9 @@ def validate_tables(tables, identifier):
     for row in tables.get('actions',[]):
         if not row['source_refs']:
             raise ContractError('Action lacks provenance.')
+    if 'daily_prices' in tables:
+        from .daily import validate_daily_tables
+        validate_daily_tables(tables,identifier)
     for row in tables['aliases']:
         if row['valid_to'] is not None and row['valid_to'] < row['valid_from']:
             raise ContractError('Invalid alias interval.')
@@ -68,12 +73,13 @@ def validate_tables(tables, identifier):
 
 def _read_directory(store, directory, identifier):
     manifest = store._read(directory/'manifest.json')
+    d7 = manifest.get('kind') == 'd7_normalization'
     d6 = manifest.get('kind') == 'd6_normalization'
-    table_names = D6_TABLES if d6 else TABLES
-    if not (D6_MANIFEST_VALIDATOR if d6 else MANIFEST_VALIDATOR).is_valid(manifest):
+    table_names = D7_TABLES if d7 else D6_TABLES if d6 else TABLES
+    if not (D7_MANIFEST_VALIDATOR if d7 else D6_MANIFEST_VALIDATOR if d6 else MANIFEST_VALIDATOR).is_valid(manifest):
         raise StorageError('Normalization envelope schema failure.')
     fields = {'version','kind','dataset_id','build_inputs','file_hashes','logical_hashes','row_counts','dataset_ready','publication_status','manifest_hash'}
-    if set(manifest)!=fields or manifest['version']!=1 or manifest['kind'] not in {'d5_normalization','d6_normalization'} or manifest['dataset_ready'] is not False or manifest['publication_status']!='published_partial':
+    if set(manifest)!=fields or manifest['version']!=1 or manifest['kind'] not in {'d5_normalization','d6_normalization','d7_normalization'} or manifest['dataset_ready'] is not False or manifest['publication_status']!='published_partial':
         raise StorageError('Invalid normalization envelope.')
     if manifest['dataset_id']!=identifier or build_id(manifest['build_inputs'])!=identifier:
         raise StorageError('Normalization input identity mismatch.')
@@ -97,9 +103,17 @@ def _read_directory(store, directory, identifier):
     selection = json.loads((directory/'selection.json').read_bytes())
     if coverage.get('dataset_id')!=identifier or coverage.get('dataset_ready') is not False or digest(canonical(selection)) not in manifest['build_inputs']['source_content_hashes']:
         raise StorageError('Normalization coverage or source selection mismatch.')
-    if d6:
+    if d6 or d7:
         from .actions import validate_action_report
         validate_action_report(tables,coverage.get('action_normalization'))
+    if d7:
+        from .daily import validate_daily_report
+        parent = _verify_manifest(selection['parent_normalization'])
+        if not D6_MANIFEST_VALIDATOR.is_valid(parent) or build_id(parent['build_inputs'])!=parent['dataset_id'] or parent['manifest_hash'] not in manifest['build_inputs']['source_content_hashes']:
+            raise StorageError('D7 parent lineage mismatch.')
+        if coverage['daily_returns']['parent_normalization_id']!=parent['dataset_id']:
+            raise StorageError('D7 parent reference mismatch.')
+        validate_daily_report({**tables,'_transitions':coverage['action_normalization']['transitions']},coverage.get('daily_returns'),identifier)
     for source in selection['sources']:
         captured_state = _verify_manifest(source['captured_state'])
         captured_plan = _verify_manifest(source['captured_plan'])
@@ -121,7 +135,7 @@ def read(store, identifier):
 def publish(store, descriptor, tables, coverage, selection):
     identifier = build_id(descriptor)
     validate_tables(tables,identifier)
-    table_names = D6_TABLES if 'actions' in tables else TABLES
+    table_names = D7_TABLES if 'daily_prices' in tables else D6_TABLES if 'actions' in tables else TABLES
     root = store.root/'normalizations'
     root.mkdir(exist_ok=True,mode=0o700)
     with store._lock('normalization',identifier):
@@ -129,7 +143,7 @@ def publish(store, descriptor, tables, coverage, selection):
         files = {name+'.parquet':parquet_bytes(name,tables[name]) for name in table_names}
         files.update({'coverage.json':canonical(coverage),'selection.json':canonical(selection)})
         logical = {name:parquet_rows(name,files[name+'.parquet']) for name in table_names}
-        manifest = _seal({'version':1,'kind':'d6_normalization' if 'actions' in tables else 'd5_normalization','dataset_id':identifier,'build_inputs':descriptor,
+        manifest = _seal({'version':1,'kind':'d7_normalization' if 'daily_prices' in tables else 'd6_normalization' if 'actions' in tables else 'd5_normalization','dataset_id':identifier,'build_inputs':descriptor,
              'file_hashes':{k:digest(v) for k,v in files.items()},
              'logical_hashes':{k:digest(canonical(v)) for k,v in logical.items()},
              'row_counts':{k:len(v) for k,v in logical.items()},'dataset_ready':False,'publication_status':'published_partial'})

@@ -26,7 +26,7 @@ _TYPES = {
     'source_refs': pa.list_(_SOURCE_REF), 'reasons': pa.list_(pa.string()),
     'strings': pa.list_(pa.string()),
 }
-_NORMALIZATION_TABLES = frozenset({'instruments', 'aliases', 'sessions', 'vendor_bars', 'session_prices', 'actions', 'action_coverage'})
+_NORMALIZATION_TABLES = frozenset({'instruments', 'aliases', 'sessions', 'vendor_bars', 'session_prices', 'actions', 'action_coverage', 'daily_prices', 'returns', 'aligned_pair'})
 
 
 def arrow_schema(table):
