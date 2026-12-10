@@ -33,7 +33,7 @@ class ParquetTests(unittest.TestCase):
         with self.assertRaises(ContractError):
             parquet_bytes('instruments', [dict(row, currency='EUR')])
         with self.assertRaises(ContractError):
-            arrow_schema('returns')
+            arrow_schema('quality_issues')
 
     def test_empty_table_preserves_explicit_schema(self):
         table = pq.read_table(io.BytesIO(parquet_bytes('sessions', [])))

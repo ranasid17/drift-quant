@@ -50,12 +50,29 @@ def main(argv=None):
     normalizing.add_argument("--acquisition", required=True)
     normalizing.add_argument("--minute-acquisition", action="append", default=[], dest="minute_acquisitions")
     normalizing.add_argument('--with-actions', action='store_true', help='Include offline D6 action normalization and coverage; remains a partial artifact.')
+    deriving = commands.add_parser('derive-returns', help='Derive vendor-daily returns and alignment from a verified D6 artifact, offline.')
+    deriving.add_argument('--config', required=True)
+    deriving.add_argument('--normalization', required=True, help='Explicit parent D6 normalization ID.')
     args = parser.parse_args(argv)
     try:
         config = load_config(args.config)
     except ConfigError as error:
         print(str(error), file=sys.stderr)
         return int(ExitCode.CONTRACT)
+    if args.command == 'derive-returns':
+        from drift_data.normalization.daily_run import derive
+        from drift_data.schemas import ContractError
+        from drift_data.storage.store import StorageError
+        try:
+            result = derive(config,args.normalization)
+        except ContractError:
+            print('daily_return_contract_failed',file=sys.stderr)
+            return int(ExitCode.CONTRACT)
+        except (StorageError,OSError,sqlite3.Error,ValueError,TypeError,KeyError):
+            print('daily_return_integrity_failed',file=sys.stderr)
+            return int(ExitCode.INTEGRITY)
+        print(json.dumps(result,sort_keys=True))
+        return int(ExitCode.OK)
     if args.command == "normalize":
         from drift_data.normalization.run import normalize
         from drift_data.schemas import ContractError

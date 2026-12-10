@@ -751,6 +751,10 @@
         "total_return_index": {
           "logical_type": "float",
           "nullable": true
+        },
+        "price_method": {
+          "logical_type": "text",
+          "nullable": false
         }
       },
       "foreign_keys": [
@@ -760,7 +764,7 @@
             "instrument_id",
             "session_date"
           ],
-          "table": "session_prices",
+          "table": "daily_prices",
           "references": [
             "dataset_id",
             "instrument_id",
@@ -856,6 +860,10 @@
         },
         "reasons": {
           "logical_type": "reasons",
+          "nullable": false
+        },
+        "price_method": {
+          "logical_type": "text",
           "nullable": false
         }
       },
@@ -1043,6 +1051,88 @@
         }
       },
       "foreign_keys": []
+    },
+    "daily_prices": {
+      "schema_version": 1,
+      "schema_file": "daily_prices.schema.json",
+      "primary_key": [
+        "dataset_id",
+        "instrument_id",
+        "session_date"
+      ],
+      "fields": {
+        "dataset_id": {
+          "logical_type": "hash",
+          "nullable": false
+        },
+        "instrument_id": {
+          "logical_type": "text",
+          "nullable": false
+        },
+        "session_date": {
+          "logical_type": "date",
+          "nullable": false
+        },
+        "open": {
+          "logical_type": "decimal",
+          "nullable": true
+        },
+        "high": {
+          "logical_type": "decimal",
+          "nullable": true
+        },
+        "low": {
+          "logical_type": "decimal",
+          "nullable": true
+        },
+        "close": {
+          "logical_type": "decimal",
+          "nullable": true
+        },
+        "volume": {
+          "logical_type": "decimal",
+          "nullable": true
+        },
+        "price_method": {
+          "logical_type": "text",
+          "nullable": false
+        },
+        "currency": {
+          "logical_type": "text",
+          "nullable": false
+        },
+        "open_valid": {
+          "logical_type": "bool",
+          "nullable": false
+        },
+        "close_valid": {
+          "logical_type": "bool",
+          "nullable": false
+        },
+        "historical_availability": {
+          "logical_type": "text",
+          "nullable": false
+        },
+        "reasons": {
+          "logical_type": "reasons",
+          "nullable": false
+        },
+        "source_refs": {
+          "logical_type": "source_refs",
+          "nullable": false
+        }
+      },
+      "foreign_keys": [
+        {
+          "fields": [
+            "instrument_id"
+          ],
+          "table": "instruments",
+          "references": [
+            "instrument_id"
+          ]
+        }
+      ]
     }
   },
   "physical_types": {

@@ -179,7 +179,8 @@
     "pair_open_valid",
     "pair_close_valid",
     "pair_return_valid",
-    "reasons"
+    "reasons",
+    "price_method"
   ],
   "properties": {
     "schema_version": {
@@ -277,6 +278,9 @@
     },
     "reasons": {
       "$ref": "#/$defs/reasons"
+    },
+    "price_method": {
+      "$ref": "#/$defs/text"
     }
   }
 }

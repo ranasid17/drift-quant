@@ -57,3 +57,16 @@ previously completed sanitized pages. D3 must archive these as incomplete
 evidence, never publish a partial chain as a complete snapshot. Raw failed
 response text is deliberately not retained. D2 verifies real endpoint contracts
 after D3; mocked acceptance does not establish subscription access or history.
+
+
+## D7.1 — Daily vendor references for the first aligned dataset
+
+On 10 December 2026 the owner prioritized daily history and removed official
+exchange-close acquisition from scope. Keep original unadjusted provider daily
+prices separate from minute-session references. Derive exact split/cash gross
+returns only across adjacent expected sessions, with explicit method IDs and
+provenance. Validity describes mathematical inputs under that convention; it does
+not certify exchange auction prices, fills, delivery times or dataset readiness.
+Do not infer extended-hours OHLC eligibility from the daily timestamp window.
+This supersedes the original minute prerequisite for daily returns. D8 must assess
+capabilities separately by price method. See DAILY_RETURNS.md for the contract.
