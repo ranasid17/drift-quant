@@ -648,7 +648,7 @@
         },
         "retrieved_at": {
           "logical_type": "instant",
-          "nullable": false
+          "nullable": true
         },
         "page_chain_hash": {
           "logical_type": "hash",
