@@ -70,3 +70,14 @@ not certify exchange auction prices, fills, delivery times or dataset readiness.
 Do not infer extended-hours OHLC eligibility from the daily timestamp window.
 This supersedes the original minute prerequisite for daily returns. D8 must assess
 capabilities separately by price method. See DAILY_RETURNS.md for the contract.
+
+## D8.1 — Capability gates preserve unresolved source/identity evidence
+
+D8 reports daily numerical completeness separately from readiness. A captured
+incomplete acquisition cannot silently become ready because its normalized daily
+rows are usable, and observed single-date aliases cannot establish historical
+identity/share continuity. Preserve both as explicit scoped blockers; do not
+rewrite D4/D7 artifacts or add an assurance waiver. Missing minute history affects
+only the minute-session capability. Independently judge payment metadata, retain
+vendor event-database and historical delivery limitations, and publish immutable
+JSON/CSV audit sidecars before returning a failed selected gate. See QUALITY_AUDIT.md.
