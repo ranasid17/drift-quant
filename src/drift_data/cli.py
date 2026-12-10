@@ -53,12 +53,31 @@ def main(argv=None):
     deriving = commands.add_parser('derive-returns', help='Derive vendor-daily returns and alignment from a verified D6 artifact, offline.')
     deriving.add_argument('--config', required=True)
     deriving.add_argument('--normalization', required=True, help='Explicit parent D6 normalization ID.')
+    auditing = commands.add_parser('audit', help='Write immutable offline D8 JSON/CSV findings from a D7 artifact.')
+    auditing.add_argument('--config', required=True)
+    auditing.add_argument('--dataset', required=True)
+    auditing.add_argument('--jump-threshold', default='0.25')
+    auditing.add_argument('--require-ready', nargs='?', const='aligned_pair_ready', choices=('raw_prices_ready','regular_session_prices_ready','total_returns_ready','aligned_pair_ready','payment_metadata_ready'))
     args = parser.parse_args(argv)
     try:
         config = load_config(args.config)
     except ConfigError as error:
         print(str(error), file=sys.stderr)
         return int(ExitCode.CONTRACT)
+    if args.command == 'audit':
+        from drift_data.quality.run import audit
+        from drift_data.schemas import ContractError
+        from drift_data.storage.store import StorageError
+        try:
+            result,code=audit(config,args.dataset,jump_threshold=args.jump_threshold,require_ready=args.require_ready)
+        except ContractError:
+            print('audit_contract_failed',file=sys.stderr)
+            return int(ExitCode.CONTRACT)
+        except (StorageError,OSError,sqlite3.Error,ValueError,TypeError,KeyError):
+            print('audit_integrity_failed',file=sys.stderr)
+            return int(ExitCode.INTEGRITY)
+        print(json.dumps(result,sort_keys=True))
+        return code
     if args.command == 'derive-returns':
         from drift_data.normalization.daily_run import derive
         from drift_data.schemas import ContractError

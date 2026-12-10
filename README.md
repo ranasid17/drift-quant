@@ -86,3 +86,9 @@ configs/data_v1.toml --normalization D6_NORMALIZATION_ID`. It creates separate
 daily price, adjacent total-return and aligned XOM/XLE tables from saved D6 data.
 See [DAILY_RETURNS.md](docs/DAILY_RETURNS.md) for formulas, gaps, lineage and local
 commands. These partial artifacts retain `dataset_ready=false` pending D8 audits.
+
+Audit saved D7 data with `drift-data audit --config configs/data_v1.toml --dataset
+D7_DATASET_ID`. Add `--require-ready` to fail with exit 5 when aligned daily-return
+readiness is blocked, or select a named capability. JSON/CSV reports remain local
+under `configs/reports/<dataset_id>/<audit_id>/`. See [QUALITY_AUDIT.md](docs/QUALITY_AUDIT.md)
+for evidence, separate daily/minute gates and current pilot blockers.

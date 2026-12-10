@@ -1,0 +1,56 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "kind",
+    "dataset_id",
+    "audit_id",
+    "file_hashes",
+    "manifest_hash"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "kind": {
+      "const": "quality_audit"
+    },
+    "dataset_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "audit_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "file_hashes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "quality.json",
+        "issues.csv",
+        "coverage.csv"
+      ],
+      "properties": {
+        "quality.json": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "issues.csv": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "coverage.csv": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "manifest_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

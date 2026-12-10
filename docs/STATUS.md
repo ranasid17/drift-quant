@@ -400,3 +400,29 @@ unchanged. Private evidence: configs/reports/resumption/D7_VERIFICATION.json.
 Dataset readiness remains false; historical identity/event/delivery assurance is
 not established by valid numerical returns. Fresh PR/push offline and CodeQL checks
 are required before requesting human review. No D8 implementation started.
+
+## D8 quality audit implementation — 10 December 2026
+
+Owner merged D7 PR35 at main 20c61c2603b15c2a0936d75c8616bd2e203315f3.
+Issue #9 is Done; issue #10 is In Progress on codex/d8-quality-audit.
+D8 verifies captured source lineage offline and writes immutable quality.json,
+issues.csv and coverage.csv sidecars with separate capability gates and safe
+failure reports. Contracts/local commands: QUALITY_AUDIT.md. No D9 HTML, further
+acquisition, models, signals, portfolios or backtests are included. The initial
+real audit confirms complete daily measurements but retains incomplete-acquisition
+and historical-identity blockers; final local/CI acceptance is pending.
+
+### D8 final local acceptance
+
+The final installed suite passes 244 tests in 73.453 seconds (24 new D8 tests).
+Dependency inventory, pip consistency and whitespace checks pass. Final-source
+saved-data audit c955cbc4ee1eee6610494431931be1e96d40c9720bbf4b54035c0f588291549f
+reproduces report bytes exactly for D7 2e54d3190717fd8c1f9b33bebf2bc45d61a2550c01c069005024e88f1a5dc34f.
+It confirms 501 prices and 500 valid returns per leg, 500 valid pair returns,
+complete supported action transitions, and 18 grouped findings (12 errors,
+four warnings, two seed info). The default required gate returns exit 5 while
+preserving the report. All 1,498 original hashed files are unchanged, with network
+blocked, credentials removed and zero requests. Dataset readiness remains false
+for the documented source/identity blockers. Full mapping: D8_ACCEPTANCE_REVIEW.md.
+Fresh final-head GitHub offline/CodeQL checks are required before human review;
+D9 has not started and no approval/merge is performed by the agent.
