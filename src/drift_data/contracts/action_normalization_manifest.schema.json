@@ -1,0 +1,231 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:drift:d6:normalization-manifest:v1",
+  "title": "D6 partial normalization envelope",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "kind",
+    "dataset_id",
+    "build_inputs",
+    "file_hashes",
+    "logical_hashes",
+    "row_counts",
+    "dataset_ready",
+    "publication_status",
+    "manifest_hash"
+  ],
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "kind": {
+      "const": "d6_normalization"
+    },
+    "dataset_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "build_inputs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "config_hash",
+        "source_tree_hash",
+        "calendar_hash",
+        "endpoint_contract_hash",
+        "schema_hash",
+        "schema_version",
+        "source_content_hashes",
+        "transform_version"
+      ],
+      "properties": {
+        "config_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "source_tree_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "calendar_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "endpoint_contract_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "schema_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "schema_version": {
+          "const": 1
+        },
+        "transform_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_content_hashes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        }
+      }
+    },
+    "file_hashes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "instruments.parquet",
+        "aliases.parquet",
+        "sessions.parquet",
+        "vendor_bars.parquet",
+        "session_prices.parquet",
+        "coverage.json",
+        "selection.json",
+        "actions.parquet",
+        "action_coverage.parquet"
+      ],
+      "properties": {
+        "instruments.parquet": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "aliases.parquet": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "sessions.parquet": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "vendor_bars.parquet": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "session_prices.parquet": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "coverage.json": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "selection.json": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "actions.parquet": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "action_coverage.parquet": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "logical_hashes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "instruments",
+        "aliases",
+        "sessions",
+        "vendor_bars",
+        "session_prices",
+        "actions",
+        "action_coverage"
+      ],
+      "properties": {
+        "instruments": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "aliases": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "sessions": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "vendor_bars": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "session_prices": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "actions": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "action_coverage": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "row_counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "instruments",
+        "aliases",
+        "sessions",
+        "vendor_bars",
+        "session_prices",
+        "actions",
+        "action_coverage"
+      ],
+      "properties": {
+        "instruments": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "aliases": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sessions": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "vendor_bars": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "session_prices": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "actions": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "action_coverage": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "dataset_ready": {
+      "const": false
+    },
+    "publication_status": {
+      "const": "published_partial"
+    },
+    "manifest_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

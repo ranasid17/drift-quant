@@ -4,7 +4,7 @@ from drift_data.provider.sanitize import decode
 from drift_data.storage.store import Store, canonical, digest, StorageError
 
 
-def load_sources(config, acquisition, minute_acquisitions=()):
+def load_sources(config, acquisition, minute_acquisitions=(), *, with_actions=False):
     ids = [acquisition] + sorted(set(minute_acquisitions))
     if len(ids) != len(set(ids)):
         raise StorageError('Duplicate selected acquisition.')
@@ -33,6 +33,8 @@ def load_sources(config, acquisition, minute_acquisitions=()):
                         if primary_sessions.get(session['date'])!=session:
                             raise StorageError('Supplemental minute calendar or scope mismatch.')
         wanted = {'identity','day'} if i == 0 else {'identity','minute'}
+        if i == 0 and with_actions:
+            wanted |= {'dividends','splits'}
         records = []
         for task in plan['tasks']:
             part = state['partitions'][task['id']]
@@ -52,7 +54,8 @@ def load_sources(config, acquisition, minute_acquisitions=()):
                     entry['pages'].append({'payload':decode(page.sanitized_body),
                         'ref':{'snapshot_id':part['snapshot_id'], 'partition_id':'fetch',
                                'page_index':page.page_index,'json_pointer':'/results',
-                               'content_hash':page.storage_hash}, 'provider_status':page.provider_status})
+                               'content_hash':page.storage_hash}, 'provider_status':page.provider_status,
+                        'retrieved_at':page.retrieved_at})
             partitions.append(entry)
         selected.append({'acquisition_id':identifier,'plan_id':plan['plan_id'],
                          'state_hash':state['manifest_hash'], 'source_fingerprint':plan['source_fingerprint'],

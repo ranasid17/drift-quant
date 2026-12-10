@@ -199,7 +199,14 @@
       "$ref": "#/$defs/text"
     },
     "retrieved_at": {
-      "$ref": "#/$defs/instant"
+      "anyOf": [
+        {
+          "$ref": "#/$defs/instant"
+        },
+        {
+          "type": "null"
+        }
+      ]
     },
     "page_chain_hash": {
       "$ref": "#/$defs/hash"

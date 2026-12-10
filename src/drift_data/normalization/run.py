@@ -14,6 +14,8 @@ from packaging.requirements import Requirement
 from packaging.utils import canonicalize_name
 import platform
 
+from .actions import ACTION_CONTRACT, normalize_actions
+
 VERSION = 'd5-normalization-v1'
 
 
@@ -33,8 +35,8 @@ def runtime_dependencies():
     return dict(sorted(result.items()))
 
 
-def normalize(config, acquisition, minute_acquisitions=()):
-    plan,parts,selection,hashes = load_sources(config,acquisition,minute_acquisitions)
+def normalize(config, acquisition, minute_acquisitions=(), *, with_actions=False):
+    plan,parts,selection,hashes = load_sources(config,acquisition,minute_acquisitions,with_actions=with_actions)
     calendar_hash = digest(canonical(plan['calendar']))
     schema_hash = digest(b''.join(p.read_bytes() for p in sorted(Path(str(files('drift_data').joinpath('contracts'))).glob('*.json'))))
     package_root = Path(__file__).resolve().parents[1]
@@ -42,9 +44,9 @@ def normalize(config, acquisition, minute_acquisitions=()):
     dependencies = runtime_dependencies()
     runtime = {'python':platform.python_version(),'implementation':platform.python_implementation(),
                'system':platform.system(),'machine':platform.machine()}
-    descriptor = {'schema_version':1,'transform_version':VERSION,'config_hash':digest(canonical({
+    descriptor = {'schema_version':1,'transform_version':'d6-actions-v1' if with_actions else VERSION,'config_hash':digest(canonical({
         'symbols':list(config.symbols),'currency':config.currency,'dates':plan['dates'],
-        'selection':selection,'dependencies':dependencies,'runtime':runtime})),
+        'selection':selection,'action_contract':ACTION_CONTRACT if with_actions else None,'dependencies':dependencies,'runtime':runtime})),
         'source_tree_hash':source_tree,'calendar_hash':calendar_hash,'schema_hash':schema_hash,
         'endpoint_contract_hash':digest(canonical({'original':plan['contracts'],'daily':CONTRACT,'method':METHOD_CONTRACT})),
         'source_content_hashes':hashes}
@@ -72,6 +74,11 @@ def normalize(config, acquisition, minute_acquisitions=()):
         'Identity aliases cover only explicitly observed reference dates; historical continuity is unverified.',
         'Historical delivery, vendor finality and point-in-time availability remain unknown.',
         'Original D4 diagnostics remain immutable; D5 daily timestamp interpretation is independently versioned.']}
+    if with_actions:
+        tables['actions'],tables['action_coverage'],report = normalize_actions(identifier,parts,tables['sessions'],plan['dates'])
+        coverage['action_normalization'] = report
+        coverage['limitations'][0] = 'D6 partial artifact; D7 returns and D8 quality gate have not run.'
+        coverage['action_queries']['classification'] = 'see action_normalization and action_coverage'
     store = Store(config.data_root)
     publish(store,descriptor,tables,coverage,selection)
     manifest = read(store,identifier)
