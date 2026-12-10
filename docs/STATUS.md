@@ -344,3 +344,32 @@ items stay In Progress until human merge. The overnight heartbeat is paused.
 Artifact: 6be19ef4274ea00171b02bf0b366391d77574c3d49e3c070f4ce9ed9947e7520.
 Schema/commands: NORMALIZATION.md. Acceptance mapping: D5_ACCEPTANCE_REVIEW.md.
 Evidence/next steps: RESUMPTION_HANDOFF.md. No D6 or later implementation started.
+
+## D6 implementation — 10 December 2026
+
+Owner merged PR31; main prerequisite revision is
+5e0b391b93eb4a231369bcf6736ded9c70b7b024. Issue #8 is active on
+codex/d6-action-normalization, implemented in this chat without subagents.
+D6 adds offline action rows, explicit request coverage and conservative per-session
+effects/blockers through `normalize --with-actions`; no D7 returns are implemented.
+Contracts, scope, failure behavior and local commands are in ACTIONS.md.
+
+Initial D6 verification passed 22 focused tests. Initial saved-source acceptance
+reproduced 17 supported actions and 36 complete query coverage rows, with 1002
+transition records, zero network requests and unchanged acquisition journals.
+The final revision's installed suite, saved-data rebuild and fresh CI are pending;
+those results will supersede this checkpoint before review readiness is claimed.
+No new provider requests, minute acquisition, model work, approval or merge.
+
+### D6 final local acceptance — PR34
+
+This supersedes D6's initial pending checkpoint above. The installed offline suite
+passes 201 tests in 56.779 seconds. Final-source saved-data builds reproduced
+7aa70b96d308a8ca03057bd6bff78625492044d67c3f93750c2cd76bc71b2c6a, with 17 supported
+actions, 36 complete query intervals and 1002 action-only transition records.
+All source row pointers, unchanged acquisition journals and unchanged original D5
+artifact were verified with network blocked; no provider requests were made.
+Dependency inventory, pip consistency and whitespace checks pass. Full acceptance
+mapping is D6_ACCEPTANCE_REVIEW.md. Fresh final-head offline/CodeQL results belong
+on PR34 before it leaves draft. Issue #8 remains open pending human review/merge;
+Project3 stays In Progress with status:in-review once checks pass. No D7 started.

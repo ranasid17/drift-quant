@@ -49,6 +49,7 @@ def main(argv=None):
     normalizing.add_argument("--config", required=True)
     normalizing.add_argument("--acquisition", required=True)
     normalizing.add_argument("--minute-acquisition", action="append", default=[], dest="minute_acquisitions")
+    normalizing.add_argument('--with-actions', action='store_true', help='Include offline D6 action normalization and coverage; remains a partial artifact.')
     args = parser.parse_args(argv)
     try:
         config = load_config(args.config)
@@ -60,7 +61,7 @@ def main(argv=None):
         from drift_data.schemas import ContractError
         from drift_data.storage.store import StorageError
         try:
-            result = normalize(config,args.acquisition,args.minute_acquisitions)
+            result = normalize(config,args.acquisition,args.minute_acquisitions,with_actions=args.with_actions)
         except (ContractError,StorageError,OSError,sqlite3.Error,ValueError,TypeError,KeyError):
             print("normalization_failed",file=sys.stderr)
             return int(ExitCode.INTEGRITY)

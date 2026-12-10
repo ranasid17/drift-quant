@@ -26,12 +26,12 @@ _TYPES = {
     'source_refs': pa.list_(_SOURCE_REF), 'reasons': pa.list_(pa.string()),
     'strings': pa.list_(pa.string()),
 }
-_D5_TABLES = frozenset({'instruments', 'aliases', 'sessions', 'vendor_bars', 'session_prices'})
+_NORMALIZATION_TABLES = frozenset({'instruments', 'aliases', 'sessions', 'vendor_bars', 'session_prices', 'actions', 'action_coverage'})
 
 
 def arrow_schema(table):
-    if table not in _D5_TABLES:
-        raise ContractError('Unsupported D5 table.')
+    if table not in _NORMALIZATION_TABLES:
+        raise ContractError('Unsupported normalization table.')
     fields = registry()['tables'][table]['fields']
     return pa.schema([pa.field('schema_version', pa.int64(), nullable=False)] + [
         pa.field(name, _TYPES[field['logical_type']], nullable=field['nullable'])
