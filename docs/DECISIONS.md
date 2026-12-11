@@ -81,3 +81,13 @@ rewrite D4/D7 artifacts or add an assurance waiver. Missing minute history affec
 only the minute-session capability. Independently judge payment metadata, retain
 vendor event-database and historical delivery limitations, and publish immutable
 JSON/CSV audit sidecars before returning a failed selected gate. See QUALITY_AUDIT.md.
+
+## D9.1 — HTML is a separate immutable presentation of a saved audit
+
+Do not add index.html to D8's hash-bound exact file inventory. Publish it under
+reports/<dataset>/renderings/<audit>/<render>/ with a separate strict manifest,
+source/audit bindings and atomic completion record. Read saved JSON/CSV and
+canonical table bytes, checking hashes/keys/counts without a new audit or return
+calculation. Keep readiness and unavailable failure evidence unchanged. Use local,
+script-free HTML with escaped/redacted text and only controlled relative links.
+See HTML_REPORT.md. No source acquisition or model work is added.

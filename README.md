@@ -92,3 +92,9 @@ D7_DATASET_ID`. Add `--require-ready` to fail with exit 5 when aligned daily-ret
 readiness is blocked, or select a named capability. JSON/CSV reports remain local
 under `configs/reports/<dataset_id>/<audit_id>/`. See [QUALITY_AUDIT.md](docs/QUALITY_AUDIT.md)
 for evidence, separate daily/minute gates and current pilot blockers.
+
+Render a saved audit with `drift-data report --config configs/data_v1.toml
+--dataset D7_DATASET_ID --audit AUDIT_ID`. Open its printed `index_path` in a browser;
+all styling and evidence navigation work locally. The HTML preserves readiness
+blockers and does not rerun the audit or calculate returns. See
+[HTML_REPORT.md](docs/HTML_REPORT.md) for storage, safety and reproduction commands.

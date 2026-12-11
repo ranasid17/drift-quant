@@ -1,0 +1,126 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "kind",
+    "dataset_id",
+    "audit_id",
+    "render_id",
+    "build_inputs",
+    "file_hashes",
+    "manifest_hash"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "const": 1
+    },
+    "kind": {
+      "const": "html_quality_report"
+    },
+    "dataset_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "audit_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "render_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "build_inputs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "renderer_version",
+        "dataset_id",
+        "audit_id",
+        "audit_manifest_hash",
+        "audit_file_hashes",
+        "input_manifest_hash",
+        "renderer_hash",
+        "schema_hash"
+      ],
+      "properties": {
+        "renderer_version": {
+          "const": "d9-html-v1"
+        },
+        "dataset_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "audit_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "audit_manifest_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "audit_file_hashes": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "quality.json",
+            "issues.csv",
+            "coverage.csv"
+          ],
+          "properties": {
+            "quality.json": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "issues.csv": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "coverage.csv": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        },
+        "input_manifest_hash": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "renderer_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "schema_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "file_hashes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "index.html"
+      ],
+      "properties": {
+        "index.html": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "manifest_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

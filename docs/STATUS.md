@@ -426,3 +426,28 @@ blocked, credentials removed and zero requests. Dataset readiness remains false
 for the documented source/identity blockers. Full mapping: D8_ACCEPTANCE_REVIEW.md.
 Fresh final-head GitHub offline/CodeQL checks are required before human review;
 D9 has not started and no approval/merge is performed by the agent.
+
+## D9 HTML report — 10 December 2026
+
+D8 PR36 is merged at main 456c552be94a1264e584d05eb2e14351afd2d850.
+Issue #11 is In Progress on codex/d9-html-report. D9 renders saved audit findings
+and verified canonical tables as a separate immutable, script-free HTML artifact.
+Counts, readiness blockers, missing spans, action units and trace/source links stay
+bound to the selected audit; no acquisition, audit or return recomputation occurs.
+Contracts/commands: HTML_REPORT.md. Local acceptance passes 261 installed offline
+tests in 95.400 seconds (17 new D9 tests), dependency inventory, pip consistency
+and whitespace checks. Real saved-audit verification reproduces HTML bytes and
+preserves all original data/audit bytes; final evidence and visual-review mapping
+will be recorded before requesting human review. D10 has not started.
+
+### D9 final local acceptance — 11 December 2026
+
+D9_ACCEPTANCE_REVIEW.md maps all four issue criteria to tests and actual local
+visual review. Rendering 4cb20fa3d72298aa552adbebfea10cfa13c369f088037c48cbf1beb9742598cb
+has HTML SHA256 40c733218fb2882c4c46ee9ea032b49371a69b05d013de4846bdbde877f6481c.
+Native verification matches 19 metrics, 15 verdicts, all 17 action keys and 18
+saved findings; all local links resolve. All 1,544 original hashed files remain
+unchanged. Repeated HTML is identical with provider credentials removed and
+network/audit/return recomputation blocked. Dataset readiness remains false.
+Final installed offline suite: 261 tests pass. Fresh final-head GitHub checks and
+human review remain the publication gates; D10 has not started.
