@@ -91,3 +91,13 @@ canonical table bytes, checking hashes/keys/counts without a new audit or return
 calculation. Keep readiness and unavailable failure evidence unchanged. Use local,
 script-free HTML with escaped/redacted text and only controlled relative links.
 See HTML_REPORT.md. No source acquisition or model work is added.
+
+## D10.1 — Frozen-input replay is a verification sidecar
+
+Rebuild from embedded source selection/calendar and saved raw pages, independent
+of mutable acquisition jobs. Preserve original dataset/audit identities and write
+separate input-identified replay evidence. Compare exact portable logical content
+separately from Parquet bytes; record original and active implementation context.
+Portable local bundles include selected evidence, matching source and dependency
+lock, reconstruct a minimal catalog, and never execute exported code or fetch
+missing inputs. Existing source artifacts and readiness gates remain unchanged.

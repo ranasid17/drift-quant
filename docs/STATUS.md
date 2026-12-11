@@ -451,3 +451,29 @@ unchanged. Repeated HTML is identical with provider credentials removed and
 network/audit/return recomputation blocked. Dataset readiness remains false.
 Final installed offline suite: 261 tests pass. Fresh final-head GitHub checks and
 human review remain the publication gates; D10 has not started.
+
+## D10 offline reproduction — 11 December 2026
+
+D9 PR37 is merged at f0c2caf4412c779cdc6478097544ce4c8d4de34e; issue #11
+and its Project3/PR metadata are Done. Issue #12 is In Progress on
+codex/d10-offline-reproduction. D10 implements frozen raw-to-quality rebuild,
+exact revision comparison and a private local portable export/replay workflow.
+Original artifacts and readiness blockers are preserved. No acquisition or D11
+work is included. Contracts and local commands: OFFLINE_REPRODUCTION.md.
+Final local/full-suite/native acceptance and fresh CI evidence are pending.
+
+### D10 final local acceptance
+
+Final installed offline suite: 281 tests pass in 132.026 seconds (20 new D10
+tests). Dependency inventory, pip consistency and whitespace checks pass. Native
+saved-data reproduction f4cb45f9151f10f3c0a0dd36052ae70700a3b685154a71c1133e4b600605cc4d
+matches all ten logical tables, physical table bytes and selected D8 quality
+content. The 458-file bundle 070948e4e90d22cb12e277a1fba851c0a084b9fee0de2582d816332a33f202e0
+replays successfully under another root with the same reproduction identity.
+All 1,502 checked original data/selected-audit files are unchanged, with provider
+credentials removed and socket access blocked; zero requests. Full criterion
+mapping/identities: D10_ACCEPTANCE_REVIEW.md. Active code differs from historical
+D7 code and is explicitly recorded; logical compatibility is demonstrated rather
+than historical-source identity claimed. Existing readiness blockers remain.
+Fresh final-head GitHub offline/CodeQL checks and human review are the remaining
+publication gates. No approval/merge or D11 work is performed by the agent.
