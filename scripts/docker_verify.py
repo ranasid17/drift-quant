@@ -75,9 +75,11 @@ def verify(architecture):
             if source.is_symlink():raise VerificationError('Tracked source symlink rejected.')
             target=context/name;target.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(source,target)
         for index,name in enumerate(('.env','credentials.toml','qusa/private.pem','configs/data/raw.bin',
-            'configs/reports/report.html','src/drift_data/provider/credentials.env','tests/secrets.py',
+            'configs/reports/report.html','src/drift_data/provider/credentials.env','tests/secrets_fixture.py',
             'src/drift_data/provider/private.key','.git/fake-auth-config','src/drift_data/provider/unknown.bin')):
-            target=context/name;target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes(needles[index%3])
+            target=context/name
+            if target.exists():raise VerificationError('Sentinel would overwrite tracked source.')
+            target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes(needles[index%3])
         workspace=temp/'workspace';env_file=prepare(workspace)
         project='drift-d11-'+uuid.uuid4().hex[:10]
         image='drift-data:'+project;test_image=image+'-verification'
