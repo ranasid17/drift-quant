@@ -1,0 +1,219 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:drift:d10:replay-evidence:v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "kind",
+    "id",
+    "build_inputs",
+    "file_hashes",
+    "manifest_hash"
+  ],
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "kind": {
+      "const": "offline_replay_evidence"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "build_inputs": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "version",
+            "environment",
+            "operation",
+            "dataset_id",
+            "input_manifest_hash",
+            "audit_id",
+            "audit_manifest_hash",
+            "jump_threshold"
+          ],
+          "properties": {
+            "version": {
+              "const": "d10-replay-v1"
+            },
+            "environment": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "source_tree_hash",
+                "dependencies",
+                "python",
+                "implementation",
+                "system",
+                "machine",
+                "logical_contract"
+              ],
+              "properties": {
+                "source_tree_hash": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                "dependencies": {
+                  "type": "object",
+                  "minProperties": 1,
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                },
+                "python": {
+                  "type": "string"
+                },
+                "implementation": {
+                  "type": "string"
+                },
+                "system": {
+                  "type": "string"
+                },
+                "machine": {
+                  "type": "string"
+                },
+                "logical_contract": {
+                  "const": "d10-replay-v1"
+                }
+              }
+            },
+            "operation": {
+              "const": "reproduce"
+            },
+            "dataset_id": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "input_manifest_hash": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "audit_id": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "audit_manifest_hash": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "jump_threshold": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "version",
+            "environment",
+            "operation",
+            "old",
+            "new",
+            "old_manifest_hash",
+            "new_manifest_hash"
+          ],
+          "properties": {
+            "version": {
+              "const": "d10-replay-v1"
+            },
+            "environment": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "source_tree_hash",
+                "dependencies",
+                "python",
+                "implementation",
+                "system",
+                "machine",
+                "logical_contract"
+              ],
+              "properties": {
+                "source_tree_hash": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                "dependencies": {
+                  "type": "object",
+                  "minProperties": 1,
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                },
+                "python": {
+                  "type": "string"
+                },
+                "implementation": {
+                  "type": "string"
+                },
+                "system": {
+                  "type": "string"
+                },
+                "machine": {
+                  "type": "string"
+                },
+                "logical_contract": {
+                  "const": "d10-replay-v1"
+                }
+              }
+            },
+            "operation": {
+              "const": "diff"
+            },
+            "old": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "new": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "old_manifest_hash": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "new_manifest_hash": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        }
+      ]
+    },
+    "file_hashes": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^[a-z_]+\\.(json|parquet)$"
+      },
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      }
+    },
+    "manifest_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

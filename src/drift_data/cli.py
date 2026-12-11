@@ -62,12 +62,55 @@ def main(argv=None):
     reporting.add_argument('--config', required=True)
     reporting.add_argument('--dataset', required=True)
     reporting.add_argument('--audit', required=True)
+    reproducing = commands.add_parser('reproduce', help='Rebuild frozen raw inputs and compare saved logical tables/quality, offline.')
+    reproducing.add_argument('--config', required=True)
+    reproducing.add_argument('--dataset', required=True)
+    reproducing.add_argument('--audit', help='Optional exact saved D8 audit; otherwise compare fresh evaluations at threshold 0.25.')
+    comparing = commands.add_parser('diff', help='Compare two verified immutable D7 revisions, offline.')
+    comparing.add_argument('--config', required=True)
+    comparing.add_argument('--old', required=True)
+    comparing.add_argument('--new', required=True)
+    exporting = commands.add_parser('export', help='Write a private local replay bundle; no upload or credentials.')
+    exporting.add_argument('--config', required=True)
+    exporting.add_argument('--dataset', required=True)
+    exporting.add_argument('--audit')
+    exporting.add_argument('--output', required=True)
+    exporting.add_argument('--source-root', default='.', help='Matching source checkout containing requirements.lock and pyproject.toml.')
+    replaying = commands.add_parser('replay', help='Verify a bundle and rebuild in a new local directory, offline.')
+    replaying.add_argument('--bundle', required=True)
+    replaying.add_argument('--output', required=True)
     args = parser.parse_args(argv)
+    if args.command == 'replay':
+        from drift_data.reproduction.bundle import replay
+        from drift_data.schemas import ContractError
+        from drift_data.storage.store import StorageError
+        try:
+            result = replay(args.bundle,args.output)
+        except (StorageError,ContractError,OSError,sqlite3.Error,ValueError,TypeError,KeyError,IndexError):
+            print('replay_integrity_failed',file=sys.stderr)
+            return int(ExitCode.INTEGRITY)
+        print(json.dumps(result,sort_keys=True))
+        return int(ExitCode.OK)
     try:
         config = load_config(args.config)
     except ConfigError as error:
         print(str(error), file=sys.stderr)
         return int(ExitCode.CONTRACT)
+    if args.command in {'reproduce','diff','export'}:
+        from drift_data.reproduction.run import reproduce, diff
+        from drift_data.reproduction.bundle import export_bundle
+        from drift_data.schemas import ContractError
+        from drift_data.storage.store import StorageError
+        try:
+            code = 0
+            if args.command == 'reproduce':result,code = reproduce(config,args.dataset,args.audit)
+            elif args.command == 'diff':result = diff(config,args.old,args.new)
+            else:result = export_bundle(config,args.dataset,args.output,audit_id=args.audit,source_root=args.source_root)
+        except (StorageError,ContractError,OSError,sqlite3.Error,ValueError,TypeError,KeyError,IndexError):
+            print(args.command+'_integrity_failed',file=sys.stderr)
+            return int(ExitCode.INTEGRITY)
+        print(json.dumps(result,sort_keys=True))
+        return code
     if args.command == 'report':
         from drift_data.reporting.run import report
         from drift_data.schemas import ContractError

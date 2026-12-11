@@ -98,3 +98,7 @@ Render a saved audit with `drift-data report --config configs/data_v1.toml
 all styling and evidence navigation work locally. The HTML preserves readiness
 blockers and does not rerun the audit or calculate returns. See
 [HTML_REPORT.md](docs/HTML_REPORT.md) for storage, safety and reproduction commands.
+
+D10 adds offline `reproduce`, revision `diff`, private local `export` and portable
+`replay` commands. See [offline reproduction](docs/OFFLINE_REPRODUCTION.md) for
+commands, exact logical/physical comparison contracts and failure behavior.
