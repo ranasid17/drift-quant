@@ -489,3 +489,21 @@ Six focused native policy/setup/scanner tests pass; YAML parses. No Docker engin
 or CLI is installed on this Mac, so native macOS container acceptance is pending.
 Actual CI build/parity/security results and final installed-suite evidence remain
 pending. No provider request, data upload, Docker installation or D12 work occurs.
+
+### D11 native and architecture acceptance checkpoint
+
+Implementation 786056680639988c52a39251102114982602dc14 passes actual Linux
+arm64-first then amd64 Docker acceptance in run 48795043282. Each architecture
+builds the pinned image, runs 37 installed container tests with networking
+removed, matches ten native/container logical table hashes and quality content,
+verifies persistent non-root writes/read-only inputs and runtime-only credentials,
+and passes actual context/layer/config/history/log sentinel scans. Zero provider
+requests or raw data uploads. D11_ACCEPTANCE_REVIEW.md records image/base/tool
+identities and criterion mapping. Local macOS Docker/full saved-data parity remain
+pending: this Mac has no Docker installed and no installation was performed.
+
+Final native installed suite passes 287 tests in 128.289 seconds (six new D11
+tests); focused tests, dependency inventory, pip consistency and YAML syntax pass.
+PR39 is bot-authored with ranasid17 assigned/requested reviewer and Development
+link to #13. Final documentation-head offline/CodeQL/Docker checks must pass
+before human review. D12 has not started; no approval/merge is performed.
