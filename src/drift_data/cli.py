@@ -58,12 +58,27 @@ def main(argv=None):
     auditing.add_argument('--dataset', required=True)
     auditing.add_argument('--jump-threshold', default='0.25')
     auditing.add_argument('--require-ready', nargs='?', const='aligned_pair_ready', choices=('raw_prices_ready','regular_session_prices_ready','total_returns_ready','aligned_pair_ready','payment_metadata_ready'))
+    reporting = commands.add_parser('report', help='Render a verified saved audit as offline HTML; no audit or return recomputation.')
+    reporting.add_argument('--config', required=True)
+    reporting.add_argument('--dataset', required=True)
+    reporting.add_argument('--audit', required=True)
     args = parser.parse_args(argv)
     try:
         config = load_config(args.config)
     except ConfigError as error:
         print(str(error), file=sys.stderr)
         return int(ExitCode.CONTRACT)
+    if args.command == 'report':
+        from drift_data.reporting.run import report
+        from drift_data.schemas import ContractError
+        from drift_data.storage.store import StorageError
+        try:
+            result=report(config,args.dataset,args.audit)
+        except (StorageError,ContractError,OSError,sqlite3.Error,ValueError,TypeError,KeyError,IndexError):
+            print('report_integrity_failed',file=sys.stderr)
+            return int(ExitCode.INTEGRITY)
+        print(json.dumps(result,sort_keys=True))
+        return int(ExitCode.OK)
     if args.command == 'audit':
         from drift_data.quality.run import audit
         from drift_data.schemas import ContractError
