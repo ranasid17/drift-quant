@@ -17,6 +17,7 @@ Use the existing Conda environment and prepare a private host-owned workspace:
 ```sh
 cd /Users/sidrana/Projects/drift
 conda activate drift
+PIP_NO_INDEX=1 python -m pip install --no-deps --no-build-isolation .
 python scripts/docker_prepare.py
 
 docker compose --env-file configs/docker-work/.env build offline

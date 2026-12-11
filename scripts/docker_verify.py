@@ -90,7 +90,10 @@ def verify(architecture):
         run(['docker','build','--target','context-audit','--output','type=local,dest='+str(filtered),'.'],cwd=context)
         for path in filtered.rglob('*'):
             if path.is_file():
-                with path.open('rb') as stream:scan(stream,needles)
+                try:
+                    with path.open('rb') as stream:scan(stream,needles)
+                except VerificationError:
+                    raise VerificationError('Excluded path entered build context: '+str(path.relative_to(filtered))) from None
         assert not (filtered/'qusa').exists() and not (filtered/'.git').exists()
         print('Build production and verification images',flush=True)
         for target,tag in (('production',image),('verification',test_image)):
