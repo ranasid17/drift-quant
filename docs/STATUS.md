@@ -507,3 +507,32 @@ tests); focused tests, dependency inventory, pip consistency and YAML syntax pas
 PR39 is bot-authored with ranasid17 assigned/requested reviewer and Development
 link to #13. Final documentation-head offline/CodeQL/Docker checks must pass
 before human review. D12 has not started; no approval/merge is performed.
+
+## D11 merged / D12 active — 11 December 2026
+
+Owner merged PR39 at `2c6176042c99a7fe932a42ce9417a4a4e00df979`.
+D11 issue/PR and Project3 are Done. The active Codex chat claimed D12 issue #14
+on branch `codex/d12-foundation-acceptance` from clean synced main. Changes are
+`scripts/foundation_verify.py`, its integration/failure tests and D12 acceptance/
+handoff documentation; no financial transformation or provider acquisition changes.
+
+Fresh native saved-data acceptance succeeds: ten logical/physical tables match,
+the selected audit and repeated HTML reconcile, portable relocation passes and
+5,184 pre-existing evidence files retain their hashes. Zero provider requests;
+network/credential guards are active. Source, dataset, audit, reproduction, bundle,
+render and private receipt identities are recorded in D12_ACCEPTANCE_REVIEW.md.
+
+D12 remains partial and draft: local Mac Docker and full saved-data container parity
+are pending because no local Docker runtime is installed. Engineering_complete
+and real_data_accepted are both false; original acquisition-journal and historical-
+identity blockers remain explicit. No Docker installation, new download, model,
+signal, portfolio or backtest is included. Issue #14 stays open/In Progress;
+issue #30 remains open. Next action after independent checks is owner runtime
+setup and the exact pending verification in D12_FOUNDATION_HANDOFF.md, followed
+by reviewed blocker disposition and human acceptance. No automatic continuation.
+
+D12 native checks: all 290 installed offline tests passed in 135.072 seconds,
+including three new acceptance integration/failure tests. Installed dependency
+inventory, pip consistency and whitespace checks pass. Fresh PR/push offline,
+CodeQL and both Docker architecture checks remain required on the published head;
+publication/check URLs are maintained in the draft PR and issue #14.

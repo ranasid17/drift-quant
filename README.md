@@ -106,3 +106,7 @@ commands, exact logical/physical comparison contracts and failure behavior.
 D11 container commands and offline/online boundaries are documented in
 [Docker delivery](docs/DOCKER_DELIVERY.md). Actual architecture verification is
 required; an image definition alone does not establish Docker acceptance.
+
+D12's current acceptance matrix, native verifier and pending checks are documented
+in [the foundation handoff](docs/D12_FOUNDATION_HANDOFF.md). A successful replay
+does not by itself declare the real-data foundation accepted.
