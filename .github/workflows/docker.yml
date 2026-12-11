@@ -1,0 +1,37 @@
+name: Docker delivery
+on: [pull_request, workflow_dispatch]
+permissions:
+  contents: read
+concurrency:
+  group: docker-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  arm64:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.15'
+      - name: Bootstrap locked native environment
+        run: |
+          python -m pip install --only-binary=:all: --require-hashes -r requirements.lock
+          PIP_NO_INDEX=1 python -m pip install --no-deps --no-build-isolation .
+      - name: Verify arm64 container delivery without provider access
+        run: python scripts/docker_verify.py --architecture arm64
+  amd64:
+    needs: arm64
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.15'
+      - name: Bootstrap locked native environment
+        run: |
+          python -m pip install --only-binary=:all: --require-hashes -r requirements.lock
+          PIP_NO_INDEX=1 python -m pip install --no-deps --no-build-isolation .
+      - name: Verify amd64 container delivery without provider access
+        run: python scripts/docker_verify.py --architecture amd64

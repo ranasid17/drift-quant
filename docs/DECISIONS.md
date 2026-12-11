@@ -101,3 +101,13 @@ separately from Parquet bytes; record original and active implementation context
 Portable local bundles include selected evidence, matching source and dependency
 lock, reconstruct a minimal catalog, and never execute exported code or fetch
 missing inputs. Existing source artifacts and readiness gates remain unchanged.
+
+## D11.1 — Offline containers consume read-only bundles and writable workspaces
+
+Keep Store's mutable catalog/locks in explicit writable mounts. Replay a read-only
+portable bundle into a separate persistent workspace; do not pretend an active
+Store can operate on a read-only data root. Map Compose to the non-root host owner
+for private bind mounts, keep the default service networkless/credential-free,
+and separate explicit online configuration. Verify actual arm64 before amd64;
+missing local Docker remains pending and is not replaced with a configuration-only
+claim. No user runtime installation or provider requests are part of D11.

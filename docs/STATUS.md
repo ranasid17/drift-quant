@@ -477,3 +477,15 @@ D7 code and is explicitly recorded; logical compatibility is demonstrated rather
 than historical-source identity claimed. Existing readiness blockers remain.
 Fresh final-head GitHub offline/CodeQL checks and human review are the remaining
 publication gates. No approval/merge or D11 work is performed by the agent.
+
+## D11 Docker delivery — 11 December 2026
+
+D10 PR38 is merged at 583390479ac011ea3b884d865d3715b6e7597a7d; issue #12
+and its Project3/PR metadata are Done. Issue #13 is In Progress on
+codex/d11-docker-delivery. D11 adds a digest-pinned image, non-root private mounts,
+networkless default Compose service, explicit online runtime-only secret mount,
+and actual arm64-first/amd64 verification jobs. Commands: DOCKER_DELIVERY.md.
+Six focused native policy/setup/scanner tests pass; YAML parses. No Docker engine
+or CLI is installed on this Mac, so native macOS container acceptance is pending.
+Actual CI build/parity/security results and final installed-suite evidence remain
+pending. No provider request, data upload, Docker installation or D12 work occurs.
