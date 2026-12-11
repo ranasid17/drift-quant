@@ -102,3 +102,7 @@ blockers and does not rerun the audit or calculate returns. See
 D10 adds offline `reproduce`, revision `diff`, private local `export` and portable
 `replay` commands. See [offline reproduction](docs/OFFLINE_REPRODUCTION.md) for
 commands, exact logical/physical comparison contracts and failure behavior.
+
+D11 container commands and offline/online boundaries are documented in
+[Docker delivery](docs/DOCKER_DELIVERY.md). Actual architecture verification is
+required; an image definition alone does not establish Docker acceptance.

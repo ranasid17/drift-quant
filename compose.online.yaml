@@ -1,0 +1,14 @@
+# Load this file only for explicitly authorized online commands.
+services:
+  online:
+    extends:
+      file: compose.yaml
+      service: offline
+    profiles: [online]
+    network_mode: bridge
+    secrets:
+      - provider_credentials
+    command: ["doctor", "--config", "/work/config.toml", "--online", "--credentials-file", "/run/secrets/provider_credentials", "--max-attempts", "5", "--deadline-seconds", "120"]
+secrets:
+  provider_credentials:
+    file: ${DRIFT_CREDENTIALS_FILE:?Set an explicit existing credentials file outside the repository}

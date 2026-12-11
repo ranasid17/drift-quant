@@ -1,0 +1,40 @@
+name: drift-data
+services:
+  offline:
+    image: drift-data:d11-local
+    build:
+      context: .
+      target: production
+    user: "${DRIFT_UID:?Run scripts/docker_prepare.py first}:${DRIFT_GID:?Run scripts/docker_prepare.py first}"
+    read_only: true
+    network_mode: none
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 128
+    init: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=256m,mode=1777
+    volumes:
+      - type: bind
+        source: ./docker/config.toml
+        target: /work/config.toml
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${DRIFT_WORKSPACE:?Run scripts/docker_prepare.py first}/data
+        target: /work/data
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${DRIFT_WORKSPACE:?Run scripts/docker_prepare.py first}/reports
+        target: /work/reports
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${DRIFT_WORKSPACE:?Run scripts/docker_prepare.py first}/replay
+        target: /work/replay
+        read_only: true
+        bind:
+          create_host_path: false
+    command: ["--help"]

@@ -238,3 +238,6 @@ credentials*
 secrets*
 qusa/
 .venv*/
+
+# Private caller-owned Docker workspace and verification output
+configs/docker-work/

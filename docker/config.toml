@@ -1,0 +1,7 @@
+schema_version = 1
+[data]
+symbols = ["XOM", "XLE"]
+currency = "USD"
+[storage]
+data_root = "data"
+reports_root = "reports"
