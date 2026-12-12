@@ -536,3 +536,27 @@ including three new acceptance integration/failure tests. Installed dependency
 inventory, pip consistency and whitespace checks pass. Fresh PR/push offline,
 CodeQL and both Docker architecture checks remain required on the published head;
 publication/check URLs are maintained in the draft PR and issue #14.
+
+## D12 local Docker proof completed — 11 December 2026
+
+This supersedes the pending-Docker descriptions above. The owner installed and
+started Docker Desktop. Local arm64 acceptance passes 37 installed container tests,
+synthetic parity, context/image secret scans and security/persistence probes.
+The same exact production image then passes actual saved XOM/XLE replay, all ten
+logical tables, saved audit/gates/counts and HTML identity/hash against native.
+All 5,185 existing evidence files and both 459-file bundle copies remain unchanged;
+outputs persist privately under configs/docker-work/reports/. No running Drift
+containers remain. Zero provider requests, market-data uploads or image pushes.
+
+Docker Desktop 4.102.0, Engine 29.10.1, Compose 5.8.1; exact image/reproduction IDs
+and private receipt SHA are in D12_ACCEPTANCE_REVIEW.md. The prior native receipt
+is retained unchanged. This follow-up is documentation-only; native's 290 passing
+tests and tested runtime source remain valid. Fresh final-head offline/CodeQL and
+Docker arm64/amd64 CI are required and recorded on PR40/#14.
+
+D12 is eligible for engineering review after CI: engineering_checks_passed=true,
+engineering_complete=false pending human review/merge, real_data_accepted=false.
+The plan permits engineering handoff with blocked empirical capabilities; #30
+original acquisition-journal disposition and historical identity continuity remain
+unresolved. Accepting this engineering handoff does not waive those gates or
+authorize models. No further owner installation or local parity step is needed.

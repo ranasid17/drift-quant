@@ -1,9 +1,11 @@
 # D12 acceptance checkpoint — 11 December 2026
 
-This is a partial D12 packet. It must remain a draft while local Mac Docker and
-actual saved-market-data container parity are pending. Neither foundation
-engineering completion nor real-data acceptance is asserted. Issue #14 remains
-open; issue #30 and historical-identity assurance remain unresolved.
+This packet is ready for engineering review after final-head CI passes. Local
+Mac Docker and actual saved-market-data container parity have now passed.
+Engineering checks pass; engineering completion awaits human review/merge.
+Real-data acceptance remains false. Issue #14 stays open until merge; issue #30
+and historical-identity assurance remain unresolved. The reviewed plan explicitly
+permits an engineering handoff with blocked empirical capabilities.
 
 ## Fresh native saved-data verification
 
@@ -51,5 +53,48 @@ Full-suite/final-head CI results are recorded in STATUS.md and the draft PR.
 No real subscription data, run receipt, bundle or image is uploaded. Linux CI uses
 synthetic fixtures; the owner's native check uses actual saved subscription data.
 The D12 pass/fail/pending matrix and continuation commands are in
-D12_FOUNDATION_HANDOFF.md. Pending Docker checks cannot be replaced with synthetic
-results or an assumed architecture pass. No later research component is started.
+D12_FOUNDATION_HANDOFF.md. Actual saved-data Docker checks are recorded below separately from synthetic
+coverage. No later research component is started.
+
+## Actual local Mac Docker acceptance
+
+After the owner installed/started Docker Desktop, the unchanged runtime at signed
+checkpoint `8429f3a4044be5c04f64e59909ef1bac9d2f7b49` passed local native-arm64
+`scripts/docker_verify.py --architecture arm64`. This ran the 37 installed D9/D10
+container tests, synthetic native/container parity, actual filtered BuildKit-context
+and saved-image-layer/config/history/log sentinel scans, non-root/read-only-root
+mount checks, offline connection refusal, persisted outputs and synthetic runtime
+credential-mount restrictions. No actual provider credential was mounted.
+
+The exact tested production image then replayed the owner's existing saved
+XOM/XLE D10 bundle through the offline Compose service, using its image ID in a
+private local Compose override. It rebuilt all ten tables and the selected audit,
+then rendered HTML inside the container. Logical table hashes, logical quality
+hash, saved counts/capabilities and HTML hash/render identity match native.
+Original readiness blockers stay unchanged. Docker's Linux environment changes
+the reproduction ID; ID equality across native/container OS is not required.
+
+- Host: macOS arm64; Docker Desktop 4.102.0 (247973).
+- Engine: 29.10.1, linux/arm64; Compose: 5.8.1.
+- Production image: `sha256:83194434cfec69cb2372c0ff26ef0496560ab50aa9fa04c1164fb30693134ce2`.
+- Container reproduction: `3b20f518c49f184160b4a0fe0a1b20a3d72748a7e0877bf85321305a701e9a3c`.
+- Logical quality: `a381986317d7727dfd5cc09d46282ec7864305218092ac237a5f7ae8829f5bf9`.
+- Local persisted workspace: `configs/docker-work/reports/d12-replay-83194434cfec`.
+- Source bundle: 459 files, unchanged; mounted read-only copy unchanged.
+- All 5,185 pre-existing original data/report evidence files checked remain unchanged.
+- Private Docker receipt: `configs/reports/resumption/D12_DOCKER_VERIFICATION.json`; SHA-256 `358393fd664f8a73a41a411a972abd27479ff9d8deaa2299d017a537f691523c`.
+
+Actual full-data containers ran with network_mode none, mapped non-root UID/GID,
+read-only root/config/input bundle, no published ports or credential mount, dropped
+capabilities and no-new-privileges. Write probes failed for root/config/replay and
+succeeded for data/reports/tmp. Host bind-mounted replay/HTML outputs remain after
+all one-shot containers are removed. No Drift containers remain running. Zero
+provider requests, data uploads or image pushes occurred. Public base/dependency
+downloads occurred only during image preparation.
+
+The native receipt is preserved as its earlier native-only checkpoint; its pending
+list is not a global current-status claim. The consolidated state is
+engineering_checks_passed=true, engineering_complete=false pending human review,
+and real_data_accepted=false for the original journal/identity gates. No owner
+Docker setup or local parity step remains. This follow-up changes documentation
+only; the installed transformation source and tested runtime are unchanged.

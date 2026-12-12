@@ -3,22 +3,29 @@
 D12 is an evidence packet, not permission to begin research. XOM/XLE in USD,
 2024-12-09 through 2026-12-08, remain the approved daily-first scope. The existing
 subscription's saved responses and preserved minute samples are the only inputs.
-No new provider requests, data upload, runtime installation or model work occur.
+The owner installed and started Docker Desktop. The agent makes no new provider
+requests, uploads no data and performs no runtime installation or model work.
 
 ## Acceptance state
 
-`engineering_complete=false`: local Mac Docker execution and full saved-market-data
-container parity remain pending, followed by human acceptance. Linux synthetic
-container coverage is a separate demonstrated capability. `real_data_accepted=false`:
-the saved acquisition-journal and historical-identity blockers remain unresolved.
-A successful replay proves reproduction, not data readiness.
+`engineering_checks_passed=true`: fresh native replay, local Mac arm64 Docker
+security/synthetic checks and full saved-market-data container parity pass.
+`engineering_complete=false` until human engineering review/merge.
+`real_data_accepted=false`: the saved acquisition-journal and historical-identity
+blockers remain unresolved. The reviewed plan permits an engineering handoff with
+blocked empirical capabilities; merging this packet does not accept the dataset.
+A successful replay proves reproduction, not data readiness. Actual Docker
+identities and local receipts are recorded in D12_ACCEPTANCE_REVIEW.md.
 
 The native evidence schema is `version=1` from `scripts/foundation_verify.py`.
 It includes selected dataset/audit/bundle IDs, active source/environment, all ten
 logical table comparisons, counts/envelopes, source acquisition IDs and snapshot
 bindings, original capability verdicts and finding rules, repeated HTML identity,
 portable replay result, existing-file preservation count, network guard and the
-two separate completion booleans. It is a local JSON run receipt, not a new market
+two separate completion booleans. Its `pending` list describes checks outside that
+native-only run, not a live inventory of the Docker checks established separately
+below. The preserved pre-Docker native receipt remains unchanged. It is a local
+JSON run receipt, not a new market
 dataset, sealed acceptance artifact, or CI attestation. Its printed absolute paths
 are local; never attach this receipt or its underlying data to public GitHub.
 
@@ -33,7 +40,7 @@ are local; never attach this receipt or its underlying data to public GitHub.
 | Audit → CSV → HTML | Pass | Existing audit readers verify JSON/CSV schemas and exact content. Report reloads verified tables/audit; D12 repeats HTML identity and preserves the saved verdict. D9 tests cover escaping, trace keys and deterministic report content. |
 | Synthetic end-to-end / security / interruption | Pass when final-head checks pass | Full offline suite includes bounded transport, secret sanitization, hostile paths, raw/table/bundle corruption, interrupted atomic publication, independent arithmetic, audit gates and report/replay. D12 adds unrelated-bundle refusal, guarded network failure and preservation checks. |
 | Linux arm64 and amd64 Docker | Pass for synthetic data on D11 | PR39 final-head [Docker run](https://github.com/ranasid17/drift-quant/actions/runs/48796141524); arm64 precedes amd64. Fresh D12 PR checks must also pass. This is not full-market-data container proof. |
-| Local Mac Docker and actual saved-data container replay | Pending | No local Docker CLI/engine. Commands below preserve data locally and disable container networking. Installation/startup remains an owner prerequisite. |
+| Local Mac Docker and actual saved-data container replay | Pass | Docker Desktop 4.102.0, Engine 29.10.1 and Compose 5.8.1, native arm64. Actual saved XOM/XLE replay matches all ten logical tables and quality content; HTML hashes match. Non-root/offline/read-only/persistence checks pass; 5,185 pre-existing evidence files and both bundle copies retain their hashes. |
 | Acquisition journal disposition | Blocked | Two original legacy daily timestamp quarantines were revalidated in D5, but original acquisition journals remain incomplete. Issue #30 requires a versioned disposition; never rewrite original evidence or clear the gate merely because row counts match. |
 | Historical identity / vendor assurance | Blocked / unknown | Historical identity continuity is unverified. Event completeness and delivery/finality remain explicit assurance limits. Do not silently assert these from a complete query or successful replay. |
 | Data-only boundary / final acceptance | Pass scope; acceptance pending | No models, signals, portfolios, execution simulation, backtests or research splits. Human acceptance and outstanding checks are required before declaring the foundation accepted. |
@@ -69,9 +76,10 @@ new sidecars may be published. A failure may leave already-published valid sidec
 it never rolls back or repairs original data. Portable temporary output is deleted
 on exit; the source bundle stays local and unchanged.
 
-## Finish pending Docker acceptance
+## Repeat demonstrated Docker acceptance
 
-After the owner installs/starts a Docker runtime, run the arm64 synthetic verifier:
+Docker is installed and the checks below have passed locally. To repeat the
+arm64 synthetic verifier:
 
 ```sh
 python scripts/docker_verify.py --architecture arm64
@@ -113,7 +121,7 @@ requirements.lock, schema/config/calendar/source fingerprints and manifests bind
 reproduction. SQLite is a local catalog; immutable raw/Parquet/report files remain
 the evidence. No database service or alternative provider is required.
 
-Remaining work is bounded: finish local Docker proof; resolve issue #30 via a
+Remaining work is bounded: obtain human engineering review/merge; resolve issue #30 via a
 reviewed versioned journal disposition without mutation; decide how to evidence
 historical identity continuity (or explicitly review a scope amendment); rerun
 D8 and D12 against any new version, then obtain human acceptance. Do not change
