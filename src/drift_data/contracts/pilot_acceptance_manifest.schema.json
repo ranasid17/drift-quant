@@ -1,0 +1,121 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "kind",
+    "acceptance_id",
+    "build_inputs",
+    "file_hashes",
+    "manifest_hash"
+  ],
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "kind": {
+      "const": "pilot_acceptance_candidate"
+    },
+    "acceptance_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "manifest_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "build_inputs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "dataset_id",
+        "base_audit_id",
+        "normalization_manifest_hash",
+        "base_audit_manifest_hash",
+        "policy_hash",
+        "source_tree_hash",
+        "version",
+        "original_snapshot_hashes",
+        "reference_snapshot_hashes",
+        "primary_document_hashes"
+      ],
+      "properties": {
+        "dataset_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "base_audit_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "normalization_manifest_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "base_audit_manifest_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "policy_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "source_tree_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "version": {
+          "const": "pilot-acceptance-v1"
+        },
+        "original_snapshot_hashes": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        },
+        "reference_snapshot_hashes": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        },
+        "primary_document_hashes": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        }
+      }
+    },
+    "file_hashes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "acceptance.json",
+        "proofs.json",
+        "index.html"
+      ],
+      "properties": {
+        "acceptance.json": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "proofs.json": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "index.html": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    }
+  }
+}
