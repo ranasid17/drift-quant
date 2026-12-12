@@ -111,3 +111,17 @@ for private bind mounts, keep the default service networkless/credential-free,
 and separate explicit online configuration. Verify actual arm64 before amd64;
 missing local Docker remains pending and is not replaced with a configuration-only
 claim. No user runtime installation or provider requests are part of D11.
+
+## Pilot acceptance: explicit documentary continuity and journal dispositions
+
+After D12 the owner authorized resolving the two daily acceptance topics. Preserve
+original source/audit states and publish a separate, input-bound resolution
+candidate. The only legacy exception is the two known December timestamp
+quarantines revalidated against complete expected sessions. Historical continuity
+uses a reviewed finite pilot policy: XOM's actual documented one-for-one successor
+bridge, captured boundary references and XLE same-fund evidence. It is not inferred
+from ticker equality and does not claim an exhaustive daily security master.
+Provider identifier/list-date discrepancies remain explicit. No generic override
+or new financial adjustment is introduced. Owner PR review is required before
+acceptance; down-stream consumers select the exact reviewed candidate ID and policy
+revision. See PILOT_ACCEPTANCE_RESOLUTION.md.

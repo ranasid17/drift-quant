@@ -1,0 +1,76 @@
+{
+  "bridge": {
+    "cash_per_before_share": "0",
+    "legal_effective_date": "2026-07-01",
+    "new_cik": "0002115436",
+    "old_cik": "0000034088",
+    "shares_after_per_before": "1",
+    "source_document": "xom-successor",
+    "successor_trading_date": "2026-07-02",
+    "symbol": "XOM"
+  },
+  "documents": [
+    {
+      "bytes": 237394,
+      "file": "xle-current.html",
+      "id": "xle-current",
+      "sha256": "b2fc52ce736fe2f7d0f9e23e9d141c7a63fd4b5298c99e4beac6171b09479211",
+      "url": "https://www.ssga.com/us/en/institutional/etfs/state-street-energy-select-sector-spdr-etf-xle"
+    },
+    {
+      "bytes": 37810,
+      "file": "xom-successor.html",
+      "id": "xom-successor",
+      "sha256": "8275df425ab0024d23fe38efdac6f8a9e048c817355a2efb697ca8ec79f376a3",
+      "url": "https://investor.exxonmobil.com/sec-filings/all-sec-filings/content/0001193125-26-291990/d71068d8k12b.htm"
+    }
+  ],
+  "end": "2026-12-08",
+  "limitations": [
+    "Historical references were sampled on the declared dates, not every session.",
+    "Provider CIK on the July 2 successor-share reference still identifies the predecessor; issuer filing governs the legal successor.",
+    "XOM July 1 composite FIGI differs while predecessor share-class FIGI persists; do not infer a unit change from composite FIGI alone.",
+    "XLE reference list_date changes from listing to inception date; stable CIK/FIGIs and issuer listing distinguish these metadata concepts.",
+    "Historical delivery/finality and independent vendor-event completeness remain unverified."
+  ],
+  "references": [
+    {
+      "date": "2024-12-09",
+      "fields_hash": "38d08be1b4187798dfe163cdf53ef9de965ccc9c00579e3069a73787fc639710",
+      "symbol": "XLE"
+    },
+    {
+      "date": "2026-12-08",
+      "fields_hash": "af16674d687fb89035e41da2f0e99635ce7156f89ea91221d81c83b3f76afadf",
+      "symbol": "XLE"
+    },
+    {
+      "date": "2024-12-09",
+      "fields_hash": "fce4d947054ad5a8c92c00b04d7c185a6301db404bb9b82e144d4f9b88d11b09",
+      "symbol": "XOM"
+    },
+    {
+      "date": "2026-06-30",
+      "fields_hash": "fce4d947054ad5a8c92c00b04d7c185a6301db404bb9b82e144d4f9b88d11b09",
+      "symbol": "XOM"
+    },
+    {
+      "date": "2026-07-01",
+      "fields_hash": "b7fef87a47e6adff3bdc7357403382fe949d18520c8d34bdea95b84b51a553d9",
+      "symbol": "XOM"
+    },
+    {
+      "date": "2026-07-02",
+      "fields_hash": "9375c008368dd306b574eab5c4da3fcdbe06159c8824f3ab7d138f3c454c1818",
+      "symbol": "XOM"
+    },
+    {
+      "date": "2026-12-08",
+      "fields_hash": "468946fef2e4eed332f7b19090b80125e9f83273f86a84c25ac078985f95b278",
+      "symbol": "XOM"
+    }
+  ],
+  "review_basis": "Issuer-documented one-for-one successor bridge, identity boundary references and same-fund identifiers; not a daily security-master or independent vendor-event-completeness guarantee.",
+  "start": "2024-12-09",
+  "version": "pilot-documentary-continuity-v1"
+}

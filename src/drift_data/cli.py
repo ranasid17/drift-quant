@@ -79,6 +79,12 @@ def main(argv=None):
     replaying = commands.add_parser('replay', help='Verify a bundle and rebuild in a new local directory, offline.')
     replaying.add_argument('--bundle', required=True)
     replaying.add_argument('--output', required=True)
+    accepting = commands.add_parser('resolve-pilot', help='Verify the frozen pilot journal/identity resolution as an offline review candidate.')
+    accepting.add_argument('--config', required=True)
+    accepting.add_argument('--dataset', required=True)
+    accepting.add_argument('--audit', required=True)
+    accepting.add_argument('--identity-receipt', action='append', required=True)
+    accepting.add_argument('--documents', required=True)
     args = parser.parse_args(argv)
     if args.command == 'replay':
         from drift_data.reproduction.bundle import replay
@@ -96,6 +102,17 @@ def main(argv=None):
     except ConfigError as error:
         print(str(error), file=sys.stderr)
         return int(ExitCode.CONTRACT)
+    if args.command == 'resolve-pilot':
+        from drift_data.acceptance import resolve
+        from drift_data.storage.store import StorageError
+        from drift_data.schemas import ContractError
+        try:
+            result,code=resolve(config,args.dataset,args.audit,args.identity_receipt,args.documents)
+        except (StorageError,ContractError,OSError,sqlite3.Error,ValueError,TypeError,KeyError,IndexError):
+            print('pilot_resolution_integrity_failed',file=sys.stderr)
+            return int(ExitCode.INTEGRITY)
+        print(json.dumps(result,sort_keys=True))
+        return code
     if args.command in {'reproduce','diff','export'}:
         from drift_data.reproduction.run import reproduce, diff
         from drift_data.reproduction.bundle import export_bundle

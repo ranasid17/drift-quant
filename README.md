@@ -110,3 +110,7 @@ required; an image definition alone does not establish Docker acceptance.
 D12's current acceptance matrix, native verifier and pending checks are documented
 in [the foundation handoff](docs/D12_FOUNDATION_HANDOFF.md). A successful replay
 does not by itself declare the real-data foundation accepted.
+
+The pilot's evidence-backed journal/identity resolution is an explicit review
+candidate: see [pilot acceptance resolution](docs/PILOT_ACCEPTANCE_RESOLUTION.md)
+for its scope, proof requirements, command and owner-acceptance boundary.

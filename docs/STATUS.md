@@ -560,3 +560,41 @@ The plan permits engineering handoff with blocked empirical capabilities; #30
 original acquisition-journal disposition and historical identity continuity remain
 unresolved. Accepting this engineering handoff does not waive those gates or
 authorize models. No further owner installation or local parity step is needed.
+
+## Pilot acceptance findings — implementation after D12
+
+Owner authorized resolving journal disposition and historical continuity before
+roadmapping the next phase. Active branch codex/data-acceptance-resolution,
+issue #41 (with acquisition #30). Original D7/D8/acquisition artifacts remain
+immutable. Seven bounded historical reference requests succeeded on the existing
+subscription; no price/minute requests or QUSA access. XOM's actual July 2026
+successor exchange is documented by its issuer-hosted SEC filing; XLE's same-fund
+identity and provider metadata differences remain explicit. Raw responses and
+primary documents remain local; only hashes and reviewed facts enter Git.
+
+resolve-pilot produces an input-bound owner-review candidate with precise
+superseding resolutions, unchanged counts/envelopes and remaining findings, plus
+JSON/proofs/escaped HTML. It does not mark itself owner-accepted or rewrite old
+readiness flags. The public manifest schema and curated policy pin exact sources.
+Full contracts, source URLs, limitations and next handoff:
+PILOT_ACCEPTANCE_RESOLUTION.md. All 295 installed offline tests pass in 161.748s;
+installed dependency inventory, pip check and whitespace checks pass. Native/Docker
+saved-data parity and final-head CI are required before review readiness.
+
+Actual saved-data acceptance passes twice natively and in networkless Docker.
+Candidate `52b8f2bd0f75ed048708f1e974145afdfbe2e9cdd9b97115be71f7feb34af97a`
+resolves four original finding IDs; raw daily prices, total returns and aligned
+pair gates are ready in its effective verdicts, while minute readiness remains
+partial. Fourteen original findings remain: eight minute errors, four assurance
+warnings and two initial-seed informational records. The candidate itself remains
+unaccepted pending owner review of this finite documentary policy.
+
+All 5,258 pre-existing evidence files checked retain their hashes. Fresh source-
+matched bundle `38bcfa3e87688e2e882dc7870be8eccc57d18e36cb81182662a83b6444984b73`
+replays in a separate private Docker workspace. Candidate JSON/proofs/HTML and
+sealed manifest match byte-for-byte between native and Docker; mounted inputs
+remain unchanged. Active source `6f12c81ac2de4d0ad56a14ac63ad4e95ca4adc22a7471fb516b7e447ffa32bbf`;
+image `sha256:c59a5c7d6f5a745a517344fc64c01c538e3ecdfe45798e8c762b169762c45426`.
+Private receipt: configs/reports/resumption/PILOT_ACCEPTANCE_VERIFICATION.json.
+Verification makes zero provider requests; seven separate reference requests
+preceded it, with no price/minute requests. No raw data/images/credentials uploaded.
